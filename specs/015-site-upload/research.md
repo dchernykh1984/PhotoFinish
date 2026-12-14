@@ -124,7 +124,8 @@ Facts about the program are from its code on 2026-12-14 (main 70b3702); about th
   With no site settings it is written too: the device id exists from the first start. With the point not set
   (R1) it is not written.
 - **A failure** to write it is a line in the window's log and the status bar, said once, and tried again two
-  seconds on while it fails, as the chronometer does; it sits outside `_open_output`'s `try`, so the output opens whatever happens to the sidecar.
+  seconds on while it fails, as the chronometer does; it sits outside `_open_output`'s `try`, so the output opens
+  whatever happens to the sidecar.
 - **A control point**: its referee sets the point in the section; a sidecar naming another point than its folder
   is read by the generator as the folder's point, with a warning (FinishProtocolGeneratorPython
   `specs/002-source-priorities/contracts/local-sources.md`).
