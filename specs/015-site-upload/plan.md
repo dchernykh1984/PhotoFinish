@@ -52,7 +52,7 @@ the output file is never held up or changed by it.
 | --- | --- |
 | I. The source is never touched | The chronometer's file is not read any differently; the upload sends PhotoFinish's own output. |
 | II. Timing never depends on PhotoFinish | The chronometer goes on uploading its own marks; the site keeps both devices, and the generator chooses by priority. |
-| III. Every change is on disk and traceable | The upload reads the output file as written; it never writes it, and its call comes after a change is done, outside `_change`'s rollback. An upload is not a change: not journaled; its state is shown in the section, its failures logged without the token. |
+| III. Every change is on disk and traceable | The upload sends the lines PhotoFinish wrote, handed over after the write; it never reads or writes the output file, and its call comes after the files are written, past `_change`'s rollback and before the journal's entry. An upload is not a change: not journaled; its state is shown in the section, its failures logged without the token. |
 | IV. The line format is a shared contract | No line format changes; the sidecar is the shared contract every timing program writes. |
 | V. Sub-frame time, labelled | Unchanged: the output's lines are sent as they are. |
 | VI. Recording outlives the editor | The uploader lives in the window's process and never touches the recorders; only the window's thread saves the session they read. |
@@ -87,10 +87,12 @@ app/site_upload.py      new, Qt-free: the settings' checks, the device id's chec
                         uploader thread with its timeouts and pauses, what each answer means, the sidecar's name
                         and text
 app/session.py          + the `site` object's defaults (unknown keys kept as today)
-app/output_list.py      + a call after a change is done and after `check_outside` writes back, which cannot raise
+app/output_list.py      + a call in `_change` after the files are written and in `check_outside` after its write
+                        back, handing the lines over; it cannot raise
 app/main_window.py      + "Site...": address, token (masked), point, priority, the device id shown, taken on OK;
-                        the question on a new target; the last answer's state; the uploader's answers by a signal;
-                        the sidecar when an output opens; closing waits up to 3 s for a send in flight
+                        the questions on a moved or copied folder and on a new target; the last answer's state; the
+                        uploader's answers by a signal; the sidecar when an output opens; closing waits up to 3 s
+app/main.py             + the window log handed to the window
 specs/app/README.md     + the Site section and the sidecar in the Files table
 tests/                  test_site_upload (snapshots, revisions, debounce, answers, retries, device id, sidecar), a
                         Qt test of the dialog, the question and closing
