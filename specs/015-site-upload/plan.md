@@ -10,7 +10,8 @@
 
 PhotoFinish gets a site section in its session -- the site's address, the event's token, the point it stands on,
 its own device id and its priority -- and an uploader of its own that sends the output list to the site after
-every change, as a whole snapshot with a revision that only grows, in the timing programs' exchange. Beside the
+every change, when an output is opened and at start until the site has its latest state, as a whole snapshot
+with a revision that only grows, in the timing programs' exchange. Beside the
 output file it writes the sidecar every timing program writes, naming its device, priority and point, so a
 meeting run from files has priorities too. The output file, its journal and its copies stay the record and do not
 change; the upload is best effort, off a thread of its own, and nothing waits for it (constitution II, III).
@@ -51,10 +52,10 @@ the output file is never held up or changed by it.
 | --- | --- |
 | I. The source is never touched | The chronometer's file is not read any differently; the upload sends PhotoFinish's own output. |
 | II. Timing never depends on PhotoFinish | The chronometer goes on uploading its own marks; the site keeps both devices, and the generator chooses by priority. |
-| III. Every change is on disk and traceable | The upload reads the output file as written; it never writes it. An upload is not a change: not journaled; its result goes to the window's log. |
+| III. Every change is on disk and traceable | The upload reads the output file as written; it never writes it, and its call comes after a change is done, outside `_change`'s rollback. An upload is not a change: not journaled; its state is shown in the section, its failures logged without the token. |
 | IV. The line format is a shared contract | No line format changes; the sidecar is the shared contract every timing program writes. |
 | V. Sub-frame time, labelled | Unchanged: the output's lines are sent as they are. |
-| VI. Recording outlives the editor | The uploader lives in the window's process and never touches the recorders. |
+| VI. Recording outlives the editor | The uploader lives in the window's process and never touches the recorders; only the window's thread saves the session they read. |
 | VII. Behaviour is proven by tests | Each part has its test; the window's change a Qt-level one. |
 | VIII. Plain, attributable history | One-line commits, a pull request, no AI credit. |
 
@@ -82,14 +83,17 @@ specs/015-site-upload/
 ### Source Code (repository root)
 
 ```text
-app/site_upload.py      new, Qt-free: the site settings' checks, the payload, the debounced uploader thread with
-                        its growing pause, the sidecar's text
+app/site_upload.py      new, Qt-free: the settings' checks, the device id's check, the snapshot and its digest, the
+                        uploader thread with its timeouts and pauses, what each answer means, the sidecar's name
+                        and text
 app/session.py          + the `site` object's defaults (unknown keys kept as today)
-app/output_list.py      + a hook after `_write`: the uploader is told the output changed
-app/main_window.py      + the site section: address, token (masked), point, priority, the device id shown; the
-                        last upload's state; the window's log for failures
+app/output_list.py      + a call after a change is done and after `check_outside` writes back, which cannot raise
+app/main_window.py      + "Site...": address, token (masked), point, priority, the device id shown, taken on OK;
+                        the question on a new target; the last answer's state; the uploader's answers by a signal;
+                        the sidecar when an output opens; closing waits up to 3 s for a send in flight
 specs/app/README.md     + the Site section and the sidecar in the Files table
-tests/                  test_site_upload (payload, revisions, debounce, retries, sidecar), a Qt test
+tests/                  test_site_upload (snapshots, revisions, debounce, answers, retries, device id, sidecar), a
+                        Qt test of the dialog, the question and closing
 ```
 
 **Structure Decision**: one Qt-free module carries the feature (constitution VII); the window and the output list
