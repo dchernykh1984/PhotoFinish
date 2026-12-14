@@ -149,10 +149,10 @@ Facts about the program are from its code on 2026-12-14 (main 70b3702); about th
   is set, which makes two marks of one rider one crossing; with it empty every crossing is two marks (its FR-003):
   the referee sets the photo finish's number smaller where its times are to win, and the generator's "Minimal lap
   time". The section's hint says both (spec, Assumptions).
-- **A known limit, put to the maintainer**: through the site the generator weighs marks of one number at one point
-  within "Minimal lap time"; a crossing the referee deleted in PhotoFinish, or a number corrected (15 to 51),
-  leaves the chronometer's own mark of it on the site with nothing to outrank it, so it stays in the protocol. The
-  photo finish's word wins on times, not on deletions; the edge case "it leaves the device's stream" holds for
-  PhotoFinish's stream alone.
+- **The chronometer's raw marks stay off the site** (the maintainer, 2026-12-14): through the site the generator
+  weighs marks of one number at one point within "Minimal lap time", so a crossing the referee deleted in
+  PhotoFinish, or a number corrected (15 to 51), would leave the chronometer's own mark standing with nothing to
+  outrank it. Where PhotoFinish corrects a chronometer's crossings, that chronometer sends nothing to the site: its
+  referee leaves its site section empty, and PhotoFinish's stream is the line's. The section's hint says so.
 - Two PhotoFinish computers on one line are two devices. At equal priorities the generator keeps both marks, as
   for two chronometers today; the referees give the one to win the smaller number.
