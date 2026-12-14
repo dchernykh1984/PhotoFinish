@@ -4,7 +4,8 @@ The site's side: cycling-site `specs/447-online-judge/contracts/timing-streams.m
 
 - `POST /api/v1/finish-times/` (point 0) or `/remote-points/` (point n, with `point_number`):
   `{competition_token, device_id, items, client_revision, priority}`, `items` the lines PhotoFinish wrote; an
-  empty `items` only for an output with no line, or to empty an old target the referee chose to clear.
+  empty `items` only after a change that leaves the output with no line, or to empty an old target the referee
+  chose to clear -- never for an output opened empty.
 - A target -- address, token, point, device id and the output's path -- is sent nothing until the referee releases
   it; at start only the released one is sent to.
 - No redirect is followed; HTTPS through certifi's certificates.

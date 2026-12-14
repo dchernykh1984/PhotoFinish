@@ -9,17 +9,17 @@
 | point | int 0-10000, none | 0 the finish line (the default), n a control point; a stored value outside reads as not set |
 | priority | int 1-99 | 50 by default; a stored value outside reads as 50 |
 | device_host, device_path | text | the computer's own id and the folder's path, stored at the first start and afterwards only by the answer to R1's question |
-| released | object, none | the target the referee let the output go to: address, token's digest, point, device id, the output's path |
+| released | object, none | the target the referee let the output go to: address, digest of the token read as a UUID, point, device id, the output's path |
 
 ## `data/site_state.json` -- the upload's state, written in one step on the window's thread
 
 | Key | Type | Rule |
 | --- | --- | --- |
 | revision | int | raised and saved before a snapshot is sent; only grows |
-| sent | object | the last snapshot the site took: its lines' digest, device id, address, token's digest, point and priority |
+| sent | object | the last snapshot the site took: its lines' digest, device id, address, digest of the token read as a UUID, point and priority |
 | refused | object, none | the last snapshot the site refused with 400 or 422 (its lines' digest and target): not sent again until a change |
 | clear | list | old targets to empty (address, token, point, device id, revision, since), each until the site takes it, it is refused, or a day |
-| emptied | bool | a change left the output with no line and the site has not taken the empty snapshot yet |
+| emptied | object, none | the target and output's path a change left with no line, saved at once; cleared by any snapshot the site takes for that target |
 
 ## `data/site_device.txt`
 

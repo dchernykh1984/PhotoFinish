@@ -71,13 +71,18 @@ Facts about the program are from its code on 2026-12-14 (main 70b3702); about th
   old id's stream belongs to the other computer that writes as it. When the old stream holds lines from this device,
   the same question asks whether to remove them there. Remove: an empty snapshot goes to it once the new target has
   taken its first snapshot -- a new target not released, or refused, holds the clear until it has, or a day --
-  (`clear`, a list kept in the session, each entry with its device id); each is tried like any upload, and is
-  dropped -- said in the section -- on 401, 403 or 404 (the old event gone or not open to the token), on 409, or
-  after a day.
-- **The upload's state** -- the revision, `sent`, `refused`, `clear` and `emptied` -- lives in a file of its own,
+  (`clear`, a list in the upload's state, each entry with its device id); its revision is taken from the counter
+  when it is sent, as any snapshot's; each is tried like any upload, and is dropped -- said in the section -- on
+  401, 403 or 404 (the old event gone or not open to the token), on 409, after a day, or when its target becomes
+  the current one again (the referee set the old point back): a clear never empties the stream being sent to.
+- **The upload's state** -- the revision, `sent`, `refused`, `clear` and `emptied` (its target and output's path,
+  saved the moment a change empties the list, not at the debounce, and cleared by any snapshot the site takes for
+  that target) -- lives in a file of its own,
   `data/site_state.json`, written in one step on the window's thread -- not in the session, which the recorders read
   at start and which a busy finish would otherwise rewrite every few hundred milliseconds. The session keeps the
   settings and `released`, which change on the referee's word only.
+- **A state file that cannot be read** is moved aside as a broken session is, with a line in the log, and the
+  upload starts from nothing: the revision comes back by a 409's read-back; the program starts whatever it holds.
 - **The revision** is raised and saved there before the snapshot goes to the uploader, as the chronometer does,
   and never falls below a 2xx answer's `client_revision`. When it cannot be saved, the snapshot is not sent, the
   section says so, and the save is tried again every 30 s while the snapshot waits. The uploader's thread sends and
@@ -90,9 +95,9 @@ Facts about the program are from its code on 2026-12-14 (main 70b3702); about th
     of its own and the site's, plus one, saves it, and the newest snapshot for that target goes with it, a waiting
     one of a lower revision for that same target dropped (a clear is another target and stays). A `GET` that fails
     is a failure like any other -- tried again after the pause, nothing re-sent at the old revision, and not
-    counted as a 409. A second 409 within ten
-    minutes of such a recovery means another computer writes as this device: sending stops, and the section
-    offers a new device id.
+    counted as a 409. After a 409 the uploader sends nothing more to that target until the window hands it the
+    snapshot with the recovered revision; a second 409, for a snapshot sent at or above that revision within ten
+    minutes, means another computer writes as this device: sending stops, and the section offers a new device id.
   - 400 or 422 (a line too long, too many lines, a value the site refuses): this snapshot is not sent again -- kept
     as `refused` --; the next change or the section's OK makes another; the section says why.
   - 401, 403 or 404 (a wrong token, an event not yet approved or gone): tried again every minute and at once on
@@ -140,8 +145,10 @@ Facts about the program are from its code on 2026-12-14 (main 70b3702); about th
 ## R4. Two sources of the same crossings
 
 - The chronometer whose file PhotoFinish reads uploads its own marks; PhotoFinish's corrected lines are another
-  device's marks of the same crossings. The generator keeps the smaller priority's: the referee sets the photo
-  finish's smaller where its times are to win. The section's hint says so (spec, Assumptions).
+  device's marks of the same crossings. The generator keeps the smaller priority's -- when its "Minimal lap time"
+  is set, which makes two marks of one rider one crossing; with it empty every crossing is two marks (its FR-003):
+  the referee sets the photo finish's number smaller where its times are to win, and the generator's "Minimal lap
+  time". The section's hint says both (spec, Assumptions).
 - **A known limit, put to the maintainer**: through the site the generator weighs marks of one number at one point
   within "Minimal lap time"; a crossing the referee deleted in PhotoFinish, or a number corrected (15 to 51),
   leaves the chronometer's own mark of it on the site with nothing to outrank it, so it stays in the protocol. The
