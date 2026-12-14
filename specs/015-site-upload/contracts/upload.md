@@ -10,7 +10,7 @@ The site's side: cycling-site `specs/447-online-judge/contracts/timing-streams.m
 - No redirect is followed; HTTPS through certifi's certificates.
 - 2xx with the site's answer (`device_id`, `count`, `client_revision`): done. A 2xx without it: a failure.
 - 409: the revision read back with `GET` of the stream, the window's revision set to the larger of the two plus one
-  and saved, the snapshot sent with it; a second 409 within
+  and saved, the newest snapshot sent with it; a second 409 within
   ten minutes: another computer writes as this device -- sending stops, a new device id is offered.
 - 400, 422: this snapshot is not sent again; the next change sends another.
 - 401, 403, 404: again every minute, and at once when the section changes.

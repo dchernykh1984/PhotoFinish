@@ -93,7 +93,8 @@ app/main_window.py      + "Site...": address, token (masked), point, priority, t
                         the questions on a moved or copied folder and on a new target; the last answer's state; the
                         uploader's answers by a signal; the sidecar when an output opens; closing waits up to 3 s
 app/main.py             + the window log handed to the window
-specs/app/README.md     + the Site section and the sidecar in the Files table
+specs/app/README.md     + the Site section; the sidecar in the Files table, and the output used as the stream's
+                        file itself for a meeting run from files
 tests/                  test_site_upload (snapshots, revisions, debounce, answers, retries, device id, sidecar), a
                         Qt test of the dialog, the question and closing
 ```
