@@ -48,3 +48,5 @@ request.
   played with the pitch kept and exported.
 - [014-start-protocol](014-start-protocol/spec.md): the start protocol's numbers for the number
   reader.
+- [015-site-upload](015-site-upload/spec.md): the referee's crossings sent to the site as a timing
+  device's, with a priority of its own (a specification only, not built).
