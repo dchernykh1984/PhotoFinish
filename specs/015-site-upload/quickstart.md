@@ -17,7 +17,8 @@
    id: no removal offered; an output opened empty: nothing sent until a change empties it; a new token on OK with
    last week's output chosen, "not now", and a restart: nothing goes to this week's event; "Send" later releases it;
    a new output chosen with last week's token set: nothing goes there unasked, not even as the input fills it; a new
-   point with lines at the old one: "remove" empties the old stream beside the new sends, and a refused clear is
+   point with lines at the old one: "remove" empties the old stream once the new target took its first snapshot, and
+   the old point set back drops the clear; and a refused clear is
    dropped and said; no output open: nothing sent. An upload state restored at revision 40 against a site at 120:
    one 409, then every next send accepted.
 6. **The device id**: the folder moved to another disk with the site set: the question once the window is up,
