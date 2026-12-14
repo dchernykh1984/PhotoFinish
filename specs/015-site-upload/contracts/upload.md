@@ -3,13 +3,16 @@
 The site's side: cycling-site `specs/447-online-judge/contracts/timing-streams.md`, the chronometers' exchange.
 
 - `POST /api/v1/finish-times/` (point 0) or `/remote-points/` (point n, with `point_number`):
-  `{competition_token, device_id, items, client_revision, priority}`, `items` the output file's lines; an empty
-  `items` empties an old target the referee chose to leave.
-- No redirect is followed.
+  `{competition_token, device_id, items, client_revision, priority}`, `items` the lines PhotoFinish wrote; an
+  empty `items` only for an output with no line, or to empty an old target the referee chose to clear.
+- A new target is sent nothing until the referee says so or the output changes.
+- No redirect is followed; HTTPS through certifi's certificates.
 - 2xx with the site's answer (`device_id`, `count`, `client_revision`): done. A 2xx without it: a failure.
-- 409: another copy writes as this device -- a new device id, the list sent under it.
+- 409: the revision read back with `GET` of the stream, the snapshot sent with it plus one; a second 409 within
+  ten minutes: another computer writes as this device -- sending stops, a new device id is offered.
 - 400, 422: this snapshot is not sent again; the next change sends another.
-- 401, 403, 404: again every 5 minutes, and at once when the section changes.
-- Anything else, no answer, a timeout (10 s to connect, 60 s for the answer): again after 2, 5, 10, 20 s, then
-  every 30 s; a newer snapshot replaces one waiting.
-- Nothing is sent while the address or the token is empty. The token is never written to a log.
+- 401, 403, 404: again every minute, and at once when the section changes.
+- Anything else, no answer, a try over its time (10 s to connect, 20 s for the answer): again after 2, 5, 10, 20 s,
+  then every 30 s; a newer snapshot at once.
+- Nothing is sent while the address, the token or the point is not set, or the session cannot be saved. The token is
+  never written to a log.
