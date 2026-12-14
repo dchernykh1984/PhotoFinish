@@ -27,7 +27,8 @@ the rules of a priority the chronometers' (ChronometerPython `specs/004-source-p
 
 **Primary Dependencies**: none new: HTTP through the standard library, as the other timing programs.
 
-**Storage**: `data/session.json` gains a `site` object; one sidecar beside the output file.
+**Storage**: `data/session.json` gains a `site` object (the settings and `released`); `data/site_state.json` the
+upload's state; `data/site_device.txt` the device id; one sidecar beside the output file.
 
 **Testing**: pytest with the 90% gate; the uploader with a stubbed transport, no network; a Qt-level test of the
 site section through the `win` fixture.
@@ -93,8 +94,8 @@ app/main_window.py      + "Site...": address, token (masked), point, priority, t
                         the questions on a moved or copied folder and on a new target; the last answer's state; the
                         uploader's answers by a signal; the sidecar when an output opens; closing waits up to 3 s
 app/main.py             + the window log handed to the window
-specs/app/README.md     + the Site section; the sidecar in the Files table, and the output used as the stream's
-                        file itself for a meeting run from files
+specs/app/README.md     + the Site section; the sidecar, `site_state.json` and `site_device.txt` in the Files
+                        table, and the output used as the stream's file itself for a meeting run from files
 tests/                  test_site_upload (snapshots, revisions, debounce, answers, retries, device id, sidecar), a
                         Qt test of the dialog, the question and closing
 ```

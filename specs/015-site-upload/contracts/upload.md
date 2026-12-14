@@ -16,5 +16,5 @@ The site's side: cycling-site `specs/447-online-judge/contracts/timing-streams.m
 - 401, 403, 404: again every minute, and at once when the section changes.
 - Anything else, no answer, a try over its time (10 s to connect, 20 s for the answer): again after 2, 5, 10, 20 s,
   then every 30 s; a newer snapshot at once.
-- Nothing is sent while the address, the token or the point is not set, or the session cannot be saved. The token is
-  never written to a log.
+- Nothing is sent while the address, the token or the point is not set, or the upload's state cannot be saved. The
+  token is never written to a log.
