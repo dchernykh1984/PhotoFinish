@@ -14,13 +14,14 @@ Facts about the program are from its code on 2026-12-14 (main 70b3702); about th
     path) keeps it. It is shown, not typed.
   - **A copy or a move**: the computer's own id -- Windows' `MachineGuid`, the Mac's `IOPlatformUUID`, Linux's
     `/etc/machine-id`, not its network name, which a Mac changes with the network -- and the folder's path are
-    stored at the first start of this version without a question. Later, when either differs and the site
-    section is set (an address and a token), the window asks once whether this is the same PhotoFinish moved -- a
-    new disk, a drive's new letter, a laptop swapped -- or a second one copied from it. The same keeps the id and
-    stores the new ones; a second makes a new id (spec, edge case "two PhotoFinish computers on one line"). The
-    question comes once the window is shown and the recorders are started: they never wait for it. Until it is
-    answered nothing is sent and no sidecar is written. Without the site nothing is asked: the program works as
-    today (FR-007).
+    stored at the first start of this version without a question, and afterwards only by the question's answer.
+    When either differs, the window asks whether this is the same PhotoFinish moved -- a new disk, a drive's new
+    letter, a laptop swapped -- or a second one copied from it: at start when the site section is set, and at the
+    OK that sets it, before anything is released. The same keeps the id, stores the new ones and writes the
+    sidecar; a second makes a new id (spec, edge case "two PhotoFinish computers on one line"). The question comes
+    once the window is shown and the recorders are started: they never wait for it. Until it is answered nothing
+    is sent and no sidecar is written. Without the site nothing is asked and nothing stored: the program works as
+    today (FR-007), and a copy made before the site was set is still asked when it is.
   - **The section** is a dialog of its own ("Site..."), its values taken on OK: a half-typed address, token or
     point is never used. The point and the priority serve a meeting run from files too, with no address set.
   - **Old or odd values**: a stored priority outside 1-99 reads as 50, with a line in the log (the chronometers'
@@ -48,36 +49,45 @@ Facts about the program are from its code on 2026-12-14 (main 70b3702); about th
     raise;
   - when an output is opened, at start too, and whenever the snapshot differs from `site.sent`, the last one the
     site took (its lines' digest and its target) -- a list corrected offline, closed and opened again goes up at
-    start;
+    start --, and from `site.refused`, the last one the site refused with 400 or 422, which waits for a change;
   - only to the released target (below): a snapshot for any other is not made;
   - no snapshot while no output is open (none chosen, or one held a moment by another program): the site keeps
-    what it has. An empty `items` goes only when the output itself holds no line, or to empty an old target.
+    what it has. An empty `items` goes only after a change of the output that leaves it with no line, or to empty an
+    old target -- never at open or start, so an output opened empty does not empty the site's stream, as the
+    chronometer's re-send never does.
 - **The target and the referee's word**: a target is the address, the token, the point, the device id and the
   output's path together, as the chronometer's target names its file. Nothing goes to a target until the referee
-  releases it: a new target -- the section's OK changing the address, the token or the point; another output
-  chosen; a new device id -- asks "Send <output> (<n> lines) to <event>, <point> now?". Yes releases it and stores
-  it as `site.released`; No sends nothing, and the section says so with a "Send" button that releases it later. A
-  change of the output does not release a target: following the input fills a new output at once. At start only
-  the released target is sent to -- last week's output never lands in this week's event, and a copy's output goes
-  only on its referee's word.
-- **The old target**: when it holds lines from this device, the same question asks whether to remove them there.
-  Remove: an empty snapshot goes to it beside the new target's sends, never before them (`site.clear`, a list kept
-  in the session, each entry with its device id); each is tried like any upload, and is dropped -- said in the
+  releases it: a new target -- the section's OK changing the address, the token or the point; another output chosen;
+  a new device id -- asks "Send <output> (<n> lines) to <address>, token <its first characters>, <point> now?" --
+  the site's exchange names no event by its token. Yes releases it and stores it as `site.released`; No sends
+  nothing, and the section says so with a "Send" button that releases it later. A change of the output does not
+  release a target: following the input fills a new output at once. At start only the released target is sent to --
+  last week's output never lands in this week's event, and a copy's output goes only on its referee's word.
+- **The old target**: an old stream is offered for removal only when it is another stream of the site's -- the
+  address normalized (scheme, `www.`, the trailing `/` aside), the token or the point differs, under the same
+  device id. The output's path never counts: a new output under the same token and point goes to the same stream,
+  which its lines replace. A new device id never offers it: the old id's stream belongs to the other computer that
+  writes as it. When the old stream holds lines from this device, the same question asks whether to remove them
+  there. Remove: an empty snapshot goes to it beside the new target's sends, never before them (`site.clear`, a list
+  kept in the session, each entry with its device id); each is tried like any upload, and is dropped -- said in the
   section -- on 401, 403 or 404 (the old event gone or not open to the token), on 409, or after a day.
-- **The revision** is raised and saved in the session before the snapshot goes to the uploader, as the chronometer
-  does, and never falls below a 2xx answer's `client_revision`. When the session cannot be saved, the snapshot is
-  not sent, the section says so, and the save is tried again every 30 s while the snapshot waits. The uploader's thread
+- **The revision** is raised and saved before the snapshot goes to the uploader, as the chronometer does, in a
+  file of its own, `data/site_revision.txt`, written in one step -- not in the session, which the recorders read at
+  start and which a busy finish would otherwise rewrite every few hundred milliseconds --, and never falls below a
+  2xx answer's `client_revision`. When it cannot be saved, the snapshot is not sent, the section says so, and the
+  save is tried again every 30 s while the snapshot waits. The uploader's thread
   sends and hands the answer back to the window by a signal; the window saves `site.sent`.
 - **The answers**:
   - 2xx with the site's answer (`device_id`, `count`, `client_revision`): sent. A redirect is not followed and a
     2xx without that answer -- a Wi-Fi sign-in page -- is a failure ("the address answers with something else").
   - 409, the site holding a newer revision or another snapshot at this one: the revision is read back with `GET`
     of the stream, as the site's exchange offers for a lost counter; the window sets `site.revision` to the larger
-    of its own and the site's, plus one, saves it, and the snapshot goes again with it. A second 409 within ten
+    of its own and the site's, plus one, saves it, and the newest snapshot goes with it, any waiting one of a lower
+    revision dropped. A second 409 within ten
     minutes of such a recovery means another computer writes as this device: sending stops, and the section
     offers a new device id.
-  - 400 or 422 (a line too long, too many lines, a value the site refuses): this snapshot is not sent again; the
-    next change or the section's OK makes another; the section says why.
+  - 400 or 422 (a line too long, too many lines, a value the site refuses): this snapshot is not sent again -- kept
+    as `site.refused` --; the next change or the section's OK makes another; the section says why.
   - 401, 403 or 404 (a wrong token, an event not yet approved or gone): tried again every minute and at once on
     the section's OK.
   - Anything else, no answer, or a try over its time (10 s to connect, 20 s for the answer): tried again after 2,
@@ -110,6 +120,11 @@ Facts about the program are from its code on 2026-12-14 (main 70b3702); about th
 - **A control point**: its referee sets the point in the section; a sidecar naming another point than its folder
   is read by the generator as the folder's point, with a warning (FinishProtocolGeneratorPython
   `specs/002-source-priorities/contracts/local-sources.md`).
+- **A meeting run from files**: PhotoFinish's output is the stream's file itself -- the generator's finish file --,
+  with its sidecar as the file's own (`finish.source.txt` beside `finish.txt`); put into a sub-folder beside the
+  chronometer's file, it shares lines with that file and the generator takes it as written into it, so none of
+  its corrections would count (FinishProtocolGeneratorPython research R4, rule 2). The README's Files table says
+  so.
 - **Why**: the protocol generator's contract, shared by every timing program (FR-006).
 
 ## R4. Two sources of the same crossings
@@ -117,5 +132,10 @@ Facts about the program are from its code on 2026-12-14 (main 70b3702); about th
 - The chronometer whose file PhotoFinish reads uploads its own marks; PhotoFinish's corrected lines are another
   device's marks of the same crossings. The generator keeps the smaller priority's: the referee sets the photo
   finish's smaller where its times are to win. The section's hint says so (spec, Assumptions).
+- **A known limit, put to the maintainer**: through the site the generator weighs marks of one number at one point
+  within "Minimal lap time"; a crossing the referee deleted in PhotoFinish, or a number corrected (15 to 51),
+  leaves the chronometer's own mark of it on the site with nothing to outrank it, so it stays in the protocol. The
+  photo finish's word wins on times, not on deletions; the edge case "it leaves the device's stream" holds for
+  PhotoFinish's stream alone.
 - Two PhotoFinish computers on one line are two devices. At equal priorities the generator keeps both marks, as
   for two chronometers today; the referees give the one to win the smaller number.

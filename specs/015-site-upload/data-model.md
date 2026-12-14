@@ -10,7 +10,8 @@
 | priority | int 1-99 | 50 by default; a stored value outside reads as 50 |
 | device_host, device_path | text | the computer's own id and the folder's path it was last used on; another at start, with the site set: the question of R1 |
 | released | object, none | the target the referee let the output go to: address, token's digest, point, device id, the output's path |
-| revision | int | raised and saved before a snapshot is sent; only grows |
+| revision | int, in `data/site_revision.txt` | raised and saved in its own file before a snapshot is sent; only grows |
+| refused | object, none | the last snapshot the site refused with 400 or 422 (its lines' digest and target): not sent again until a change |
 | sent | object | the last snapshot the site took: its lines' digest, device id, address, token's digest, point and priority |
 | clear | list | old targets to empty (address, token, point, device id, revision, since), each until the site takes it, it is refused, or a day |
 
