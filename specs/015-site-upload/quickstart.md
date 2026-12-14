@@ -12,14 +12,14 @@
    waiting and open it: the list goes at start. A Wi-Fi sign-in page answering 200: still waiting.
 4. **The answers**: 400 for a line too long, then the line removed: the next change sends; 401, then the event
    approved: sent within a minute; 409 once: the revision read back and the list sent; 409 twice in ten minutes:
-   sending stops and a new id is offered; a session that cannot be saved: nothing sent, said.
+   sending stops and a new id is offered; an upload state that cannot be saved: nothing sent, said, tried again.
 5. **Targets and outputs**: a day-2 output under the same token and point: sent, no removal offered; a copy's new
    id: no removal offered; an output opened empty: nothing sent until a change empties it; a new token on OK with
    last week's output chosen, "not now", and a restart: nothing goes to this week's event; "Send" later releases it;
    a new output chosen with last week's token set: nothing goes there unasked, not even as the input fills it; a new
    point with lines at the old one: "remove" empties the old stream beside the new sends, and a refused clear is
-   dropped and said; no output open: nothing sent. A session restored at revision 40 against a site at 120: one 409,
-   then every next send accepted.
+   dropped and said; no output open: nothing sent. An upload state restored at revision 40 against a site at 120:
+   one 409, then every next send accepted.
 6. **The device id**: the folder moved to another disk with the site set: the question once the window is up,
    recording already running, "the same" keeps the id; copied to another computer: "a second" makes a new one;
    without the site: no question; a broken session keeps the id (`data/site_device.txt`); a Mac joining another
