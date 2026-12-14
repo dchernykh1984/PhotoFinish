@@ -73,8 +73,9 @@ Facts about the program are from its code on 2026-12-14 (main 70b3702); about th
     2xx without that answer -- a Wi-Fi sign-in page -- is a failure ("the address answers with something else").
   - 409, the site holding a newer revision or another snapshot at this one: the revision is read back with `GET`
     of the stream, as the site's exchange offers for a lost counter; the window sets `site.revision` to the larger
-    of its own and the site's, plus one, saves it, and the snapshot goes again with it. A second 409 within ten minutes of such a recovery means another computer writes as this
-    device: sending stops, and the section offers a new device id.
+    of its own and the site's, plus one, saves it, and the snapshot goes again with it. A second 409 within ten
+    minutes of such a recovery means another computer writes as this device: sending stops, and the section
+    offers a new device id.
   - 400 or 422 (a line too long, too many lines, a value the site refuses): this snapshot is not sent again; the
     next change or the section's OK makes another; the section says why.
   - 401, 403 or 404 (a wrong token, an event not yet approved or gone): tried again every minute and at once on
