@@ -13,13 +13,15 @@
 4. **The answers**: 400 for a line too long, then the line removed: the next change sends; 401, then the event
    approved: sent within a minute; 409 once: the revision read back and the list sent; 409 twice in ten minutes:
    sending stops and a new id is offered; a session that cannot be saved: nothing sent, said.
-5. **Targets and outputs**: a new token on OK with last week's output chosen: nothing goes until "send now" or a
-   change; a new point with lines at the old one: "remove" empties the old stream beside the new sends, and a
-   refused clear is dropped and said; another output chosen: its lines replace the first's; no output open:
-   nothing sent.
-6. **The device id**: the folder moved to another disk: the question, "the same" keeps the id; copied to another
-   computer: "a second" makes a new one; a broken session takes the id back from the output's sidecar; a stored
-   point of 20000 sends nothing and writes no sidecar until set.
+5. **Targets and outputs**: a new token on OK with last week's output chosen, "not now", and a restart: nothing goes
+   to this week's event; "Send" later releases it; a new output chosen with last week's token set: nothing goes
+   there unasked, not even as the input fills it; a new point with lines at the old one: "remove" empties the old
+   stream beside the new sends, and a refused clear is dropped and said; no output open: nothing sent. A session
+   restored at revision 40 against a site at 120: one 409, then every next send accepted.
+6. **The device id**: the folder moved to another disk with the site set: the question once the window is up,
+   recording already running, "the same" keeps the id; copied to another computer: "a second" makes a new one;
+   without the site: no question; a broken session keeps the id (`data/site_device.txt`); a Mac joining another
+   network: no question; a stored point of 20000 sends nothing and writes no sidecar until set.
 7. **The priority** (US2): change it with no correction: an upload with a new revision and the same lines; the
    sidecar names the new number; a stored 0 reads as 50.
 8. **With the generator** (SC-004, in FinishProtocolGeneratorPython): the chronometer at 50, PhotoFinish at 10, a

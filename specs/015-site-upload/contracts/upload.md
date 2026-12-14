@@ -5,10 +5,12 @@ The site's side: cycling-site `specs/447-online-judge/contracts/timing-streams.m
 - `POST /api/v1/finish-times/` (point 0) or `/remote-points/` (point n, with `point_number`):
   `{competition_token, device_id, items, client_revision, priority}`, `items` the lines PhotoFinish wrote; an
   empty `items` only for an output with no line, or to empty an old target the referee chose to clear.
-- A new target is sent nothing until the referee says so or the output changes.
+- A target -- address, token, point, device id and the output's path -- is sent nothing until the referee releases
+  it; at start only the released one is sent to.
 - No redirect is followed; HTTPS through certifi's certificates.
 - 2xx with the site's answer (`device_id`, `count`, `client_revision`): done. A 2xx without it: a failure.
-- 409: the revision read back with `GET` of the stream, the snapshot sent with it plus one; a second 409 within
+- 409: the revision read back with `GET` of the stream, the window's revision set to the larger of the two plus one
+  and saved, the snapshot sent with it; a second 409 within
   ten minutes: another computer writes as this device -- sending stops, a new device id is offered.
 - 400, 422: this snapshot is not sent again; the next change sends another.
 - 401, 403, 404: again every minute, and at once when the section changes.
