@@ -55,7 +55,7 @@ type Ask = Callable[[str, str, list[str], str | None], tuple[str, bool]]
 
 def ask(parent: QWidget | None) -> Ask:
     """A question with its buttons, and a check box when ``box`` names one: the button
-    pressed and the box's state."""
+    pressed -- "" when the box went with none pressed -- and the box's state."""
 
     def asked(
         title: str, text: str, buttons: list[str], box: str | None
@@ -72,7 +72,7 @@ def ask(parent: QWidget | None) -> Ask:
             message.setCheckBox(tick)
         message.exec()
         clicked = message.clickedButton()
-        chosen = next((n for b, n in pressed.items() if b is clicked), buttons[-1])
+        chosen = next((n for b, n in pressed.items() if b is clicked), "")
         return chosen, bool(tick and tick.isChecked())
 
     return asked
@@ -549,6 +549,8 @@ class SiteLink(QObject):
         """The same PhotoFinish moved, or a second one copied; True when it went on to
         ask for the new stream's word."""
         chosen, _ = self.ask("Moved or copied?", MOVED, [SAME, SECOND], None)
+        if chosen not in (SAME, SECOND):
+            return False  # no answer: still held, asked again at the next start or OK
         if chosen == SECOND and not self._renew_device():
             return False  # still held: a copy never sends as the device it came from
         su.section(self.session).update(su.here())

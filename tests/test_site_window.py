@@ -898,6 +898,22 @@ def test_a_copy_never_sends_the_removals_owed_by_the_device_it_came_from(
     assert su.load_state()[0].clear == []
 
 
+def test_a_moved_question_left_unanswered_keeps_the_folder_held(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    site: Site,
+    asked: Referee,
+) -> None:
+    asked.moved = ""  # the box went with no button pressed
+    prepare(base, device_path="/another/disk")
+    win = make_window()
+    add(win)
+    pump(0.6)
+    assert win.site.held and win.site.device == DEVICE
+    assert not win.site.uploader.waiting()
+    assert session.load()["site"]["device_path"] == "/another/disk"
+
+
 def test_without_the_site_a_moved_folder_is_not_asked_about(
     base: Path, make_window: Callable[[], mw.MainWindow], asked: Referee
 ) -> None:
@@ -990,6 +1006,21 @@ def test_the_section_buttons_answer_for_send_and_a_new_device() -> None:
     dialog = site_widgets.SiteDialog(None, su.Settings(), None, "", True, True)
     dialog.device_button.click()
     assert dialog.new_device
+
+
+def test_a_question_closed_with_no_button_answers_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def close(box: QMessageBox) -> int:
+        box.reject()
+        return 0
+
+    monkeypatch.setattr(QMessageBox, "exec", close)
+    question = REAL_ASK(QWidget())
+    assert question("Moved?", "?", [site_widgets.SAME, site_widgets.SECOND], None) == (
+        "",
+        False,
+    )
 
 
 def test_a_question_says_the_button_pressed_and_its_box(
