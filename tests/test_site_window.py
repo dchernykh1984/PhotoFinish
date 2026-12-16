@@ -478,6 +478,22 @@ def test_a_second_conflict_soon_stops_sending_and_a_new_device_id_sends_again(
     assert (base / "data" / "site_device.txt").read_text().strip() == win.site.device
 
 
+def test_not_now_for_a_new_device_id_is_asked_once(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    site: Site,
+    monkeypatch: pytest.MonkeyPatch,
+    asked: Referee,
+) -> None:
+    prepare(base)
+    win = make_window()
+    asked.choose = site_widgets.NO
+    answer_dialog(monkeypatch, new_device=True)
+    win.site.edit()
+    assert len(asked.questions) == 1
+    assert win.site.said == site_widgets.NOT_RELEASED
+
+
 def test_a_refused_list_is_said_and_waits_for_a_change(
     base: Path,
     make_window: Callable[[], mw.MainWindow],
