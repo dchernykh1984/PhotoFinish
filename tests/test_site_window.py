@@ -578,6 +578,28 @@ def test_a_copied_folder_makes_a_new_device_id_whose_stream_asks_first(
     assert site.posts()[0]["device_id"] == win.site.device
 
 
+def test_a_copy_whose_new_id_cannot_be_written_stays_held_and_sends_nothing(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    site: Site,
+    monkeypatch: pytest.MonkeyPatch,
+    asked: Referee,
+) -> None:
+    asked.moved = site_widgets.SECOND
+    prepare(base, device_host="another-computer")
+    win = make_window()
+
+    def held(*args: object) -> str:
+        raise OSError("read-only")
+
+    monkeypatch.setattr(su, "new_device_id", held)
+    add(win)
+    pump(0.6)
+    assert win.site.held and win.site.device == DEVICE
+    assert site.requests == [] and not win.site.uploader.waiting()
+    assert session.load()["site"]["device_host"] == "another-computer"
+
+
 def test_without_the_site_a_moved_folder_is_not_asked_about(
     base: Path, make_window: Callable[[], mw.MainWindow], asked: Referee
 ) -> None:
