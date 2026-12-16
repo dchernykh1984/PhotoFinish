@@ -935,3 +935,14 @@ def test_the_log_gets_each_change_of_the_state_and_never_the_token(
     assert lines == [f"site: {site_widgets.NOT_RELEASED}"]
     assert all(TOKEN not in line for line in lines)
     link.close()
+
+
+def test_the_line_is_never_a_window_of_its_own(base: Path, site: Site) -> None:
+    prepare(base)
+    su.save_state(su.State(stopped=True))  # shown from the start
+    link = site_widgets.SiteLink(
+        QWidget(), session.load(), lambda: None, lambda t: None
+    )
+    assert link.stopped and not link.label.isHidden()
+    assert not link.label.isWindow()
+    link.close()

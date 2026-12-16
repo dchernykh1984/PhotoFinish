@@ -198,7 +198,9 @@ class SiteLink(QObject):
         self._log = log
         self.ask: Ask = ask(parent)  # a test answers in its place
         self.output: OutputList | None = None
-        self.label = QLabel()  # the status bar's, while the last answer is no "sent"
+        # The status bar's, while the last answer is no "sent": the window's child from
+        # the first, so shown at start -- a stop kept -- it is never a window itself.
+        self.label = QLabel(parent)
         self.label.hide()
         self.said = ""
         self.held = False  # the folder moved or copied: nothing sent until answered
