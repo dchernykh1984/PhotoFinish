@@ -251,9 +251,10 @@ class SiteLink(QObject):
             return
         output.on_written = self.written
         self.write_sidecar()
+        self._leave_others()  # before any question: the output left is tried no more
         if chosen:
             self._ask_release()
-        self._leave_others()
+            self._leave_others()
         self._debounce.start()
 
     def written(self, data: bytes) -> None:
@@ -283,6 +284,7 @@ class SiteLink(QObject):
         if self.state.refused is not None:  # the OK tries a refused list once more
             self.state.refused = None
             self._save_state()
+        self._leave_others()  # before any question: the target left is tried no more
         after = su.read(self.session)
         asked = False  # the new stream's word asked already: "Not now" is an answer
         if dialog.new_device:
