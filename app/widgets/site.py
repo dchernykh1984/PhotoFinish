@@ -278,19 +278,20 @@ class SiteLink(QObject):
         su.section(self.session).update(dialog.values())
         self._save_session()
         after = su.read(self.session)
+        asked = False  # the new stream's word asked already: "Not now" is an answer
         if dialog.new_device:
-            self._new_device()
+            asked = self._new_device()
         elif (
             after.sends
             and not self.held
             and su.moved(su.section(self.session), su.here())
         ):
             self.held = True  # at the OK that sets the site: asked before anything goes
-            self._ask_moved()
+            asked = self._ask_moved()
         if (after.priority, after.point) != (before.priority, before.point):
             self.write_sidecar()
         target = self._target()
-        if target is not None and not self._released(target):
+        if target is not None and not self._released(target) and not asked:
             if dialog.release:
                 self._release(target)
             else:
