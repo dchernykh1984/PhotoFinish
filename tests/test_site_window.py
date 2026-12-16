@@ -56,11 +56,14 @@ class Referee:
         self.choose = site_widgets.YES
         self.tick = False
         self.moved = site_widgets.SAME
+        self.during: Callable[[], None] | None = None  # what goes on while it waits
 
     def __call__(
         self, title: str, text: str, buttons: list[str], box: str | None
     ) -> tuple[str, bool]:
         self.questions.append((text, box))
+        if self.during is not None:
+            self.during()
         if site_widgets.SAME in buttons:
             return self.moved, False
         return self.choose, self.tick
@@ -338,6 +341,34 @@ def test_an_output_chosen_but_opened_at_a_later_poll_still_asks_first(
     win.poll()
     assert win.output is not None
     assert len(asked.questions) == 1
+
+
+def test_the_output_left_takes_no_line_while_the_new_one_waits_for_the_word(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    site: Site,
+    monkeypatch: pytest.MonkeyPatch,
+    asked: Referee,
+) -> None:
+    (base / "results.txt").write_text("7#0 10:0:0.000#finish#\n")
+    prepare(base)
+    session.save({**session.load(), "input": "results.txt"})
+    win = make_window()
+    wait_until(lambda: "7#" in (base / "out.txt").read_text())
+    before = (base / "out.txt").read_bytes()
+
+    def a_crossing_comes() -> None:  # the chronometer goes on while the box is open
+        with (base / "results.txt").open("a") as chronometer:
+            chronometer.write("8#0 10:0:1.000#finish#\n")
+        win.poll()
+
+    asked.during = a_crossing_comes
+    monkeypatch.setattr(
+        mw.QFileDialog, "getSaveFileName", lambda *a: (str(base / "out2.txt"), "")
+    )
+    win.choose_output()
+    assert (base / "out.txt").read_bytes() == before
+    assert "8#" in (base / "out2.txt").read_text()
 
 
 def test_a_new_token_offers_to_empty_the_old_stream_once_the_new_one_took_its_list(

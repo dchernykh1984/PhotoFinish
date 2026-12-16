@@ -1806,8 +1806,10 @@ class MainWindow(QMainWindow):
             self._output_picked = self._output_picked or picked
         else:
             picked, self._output_picked = picked or self._output_picked, False
-        self.site.opened(self.output, picked)  # outside the try: whatever its sidecar
+        # The input follows into this output before the site asks anything: a poll
+        # while the question waits never writes into the output left.
         self._open_input()
+        self.site.opened(self.output, picked)  # outside the try: whatever its sidecar
 
     def _finish_mode(self, on: bool) -> None:
         self.session["finish_mode"] = on
