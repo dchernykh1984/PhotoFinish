@@ -655,7 +655,8 @@ def test_an_error_no_one_foresaw_is_a_failure_and_the_uploader_lives_on(
     heard = Heard()
     uploader = su.Uploader(heard, Site(broken))
     uploader.send(snapshot(revision=1))
-    wait_for(lambda: heard.outcomes() == [su.Outcome.FAILED])
+    # A failure is tried again 10 ms on: waited for among the answers, not alone.
+    wait_for(lambda: su.Outcome.FAILED in heard.outcomes())
     assert "RuntimeError" in heard.answers[0].reason
     uploader.send(snapshot(revision=2))
     wait_for(lambda: su.Outcome.SENT in heard.outcomes())
