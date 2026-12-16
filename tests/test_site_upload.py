@@ -142,6 +142,12 @@ def test_only_a_web_address_is_sent_to(url: str, ok: bool) -> None:
     assert su.url_ok(url) is ok
 
 
+def test_an_address_in_other_letters_is_not_taken() -> None:
+    cyrillic = chr(0x43F) + chr(0x443) + chr(0x442) + chr(0x44C)
+    assert not su.url_ok(f"http://example.org/{cyrillic}")
+    assert not su.url_ok(f"http://{cyrillic}.example.org")
+
+
 # -- the device -----------------------------------------------------------------
 
 
@@ -636,3 +642,27 @@ def test_the_transport_sends_json_and_follows_no_redirect() -> None:
 def test_the_computers_id_is_read_or_none_never_an_error() -> None:
     found = REAL_COMPUTER_ID()
     assert found is None or (isinstance(found, str) and found)
+
+
+def test_an_error_no_one_foresaw_is_a_failure_and_the_uploader_lives_on(
+    quick: None,
+) -> None:
+    def broken(method: str, url: str, sent: Any) -> tuple[int, Any]:
+        if sent and sent["client_revision"] == 1:
+            raise RuntimeError("an error of the transport's own")
+        return took(2)
+
+    heard = Heard()
+    uploader = su.Uploader(heard, Site(broken))
+    uploader.send(snapshot(revision=1))
+    wait_for(lambda: heard.outcomes() == [su.Outcome.FAILED])
+    assert "RuntimeError" in heard.answers[0].reason
+    uploader.send(snapshot(revision=2))
+    wait_for(lambda: su.Outcome.SENT in heard.outcomes())
+    uploader.close()
+
+
+def test_an_address_the_request_cannot_write_is_a_failure() -> None:
+    error = UnicodeEncodeError("ascii", "x", 0, 1, "no")
+    answer = su.post(Site((0, error)), snapshot())
+    assert answer.outcome is su.Outcome.FAILED

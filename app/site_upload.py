@@ -104,13 +104,14 @@ def read(session: dict[str, Any]) -> Settings:
 
 
 def url_ok(url: str) -> bool:
-    """``http://`` or ``https://`` with a host: nothing else is ever sent to."""
+    """``http://`` or ``https://`` with a host, in Latin letters -- as the request is
+    written: nothing else is ever sent to."""
     try:
         parts = urlsplit(url)
         _ = parts.port  # raises on a port that is no number
     except ValueError:
         return False
-    return parts.scheme in ("http", "https") and bool(parts.hostname)
+    return url.isascii() and parts.scheme in ("http", "https") and bool(parts.hostname)
 
 
 def _whole(value: object) -> int | None:
@@ -495,7 +496,7 @@ def post(transport: Transport, snapshot: Snapshot) -> Answer:
         status, raw = transport.request(
             "POST", endpoint(snapshot.target), body(snapshot)
         )
-    except (OSError, http.client.HTTPException) as error:
+    except (OSError, http.client.HTTPException, ValueError) as error:
         return Answer(snapshot, Outcome.FAILED, _plain(error, snapshot))
     if 200 <= status < 300:
         took = _json(raw)
@@ -526,7 +527,7 @@ def read_back(transport: Transport, snapshot: Snapshot) -> Answer:
     url = f"{endpoint(target)}?competition_token={quote(target.token, safe='')}"
     try:
         status, raw = transport.request("GET", url)
-    except (OSError, http.client.HTTPException) as error:
+    except (OSError, http.client.HTTPException, ValueError) as error:
         reason = f"the site's revision cannot be read: {_plain(error, snapshot)}"
         return Answer(snapshot, Outcome.FAILED, reason, reading=True)
     held = _held(_json(raw), target) if status == 200 else None
@@ -670,15 +671,25 @@ class Uploader:
                 if job is None:
                     return
                 self._busy = job
-            reading = job.reading
-            answer = (read_back if reading else post)(self._transport, job.snapshot)
-            if answer.reading and not reading:  # a 409: read back in the same try
-                answer = read_back(self._transport, job.snapshot)
+            answer = self._try(job)
             with self._lock:
                 self._busy = None
                 self._after(job, answer)
                 self._lock.notify_all()
             self._on_answer(answer)
+
+    def _try(self, job: _Job) -> Answer:
+        """One try: the snapshot sent, a 409 read back in the same try; whatever goes
+        wrong is a failure tried again after its pause, never the thread's end."""
+        try:
+            if job.reading:
+                return read_back(self._transport, job.snapshot)
+            answer = post(self._transport, job.snapshot)
+            if answer.reading:
+                answer = read_back(self._transport, job.snapshot)
+        except Exception as error:  # the thread outlives any try
+            return Answer(job.snapshot, Outcome.FAILED, _plain(error, job.snapshot))
+        return answer
 
     def _next(self) -> _Job | None:
         """The job due first, waited for; None once closing."""

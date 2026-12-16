@@ -155,7 +155,9 @@ class SiteDialog(QDialog):
         """Taken only with an address the site can be reached at, or none."""
         url = self.url.text().strip()
         if url and not su.url_ok(url):
-            self.refusal.setText("The address begins with http:// or https://")
+            self.refusal.setText(
+                "The address begins with http:// or https://, in Latin letters"
+            )
             self.refusal.show()
             return
         super().accept()
