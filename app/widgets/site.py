@@ -224,6 +224,9 @@ class SiteLink(QObject):
             self._tell(f"the upload's state cannot be read: {error}")
         for note in su.read(session).notes:
             self._tell(note)
+        if self.state.stopped:  # a restart never writes past the other computer again
+            self.stopped = True
+            self._show(STOPPED)
         self.uploader = su.Uploader(self.answered.emit)
         self.answered.connect(self._answer)
         self._debounce = _single(self, su.DEBOUNCE_MS, self.send)
@@ -368,7 +371,8 @@ class SiteLink(QObject):
         """A 409 read back: the counter caught up and the newest list sent past it; a
         second within ten minutes stops sending -- another computer writes as us."""
         if self.conflicts.another_writes(answer):
-            self.stopped = True
+            self.stopped = self.state.stopped = True
+            self._save_state()
             self.uploader.drop(lambda snapshot: snapshot.clear)
             self._show(STOPPED)
             return
@@ -520,7 +524,8 @@ class SiteLink(QObject):
                 f"no new device id: data/site_device.txt cannot be written: {error}"
             )
             return False
-        self.stopped = False
+        self.stopped = self.state.stopped = False
+        self._save_state()
         self.conflicts = su.Conflicts()
         return True
 

@@ -20,6 +20,7 @@
 | refused | object, none | the last snapshot the site refused with 400 or 422 (its lines' digest and target): not sent again until a change |
 | clear | list | old targets to empty (address, token, point, device id, revision, since), each until the site takes it, it is refused, or a day |
 | emptied | object, none | the target and output's path a change left with no line, saved at once; cleared by any snapshot the site takes for that target |
+| stopped | bool | a second 409 within ten minutes: another computer writes as this device; sending stays stopped over a restart until a new device id |
 
 ## `data/site_device.txt`
 

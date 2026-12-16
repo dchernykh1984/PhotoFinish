@@ -372,6 +372,7 @@ class State:
     refused: dict[str, Any] | None = None  # the last it refused with 400 or 422
     clear: list[dict[str, Any]] = field(default_factory=list)  # old streams to empty
     emptied: dict[str, Any] | None = None  # a change left the output with no line
+    stopped: bool = False  # another computer writes as this device: kept over a start
 
 
 def state_path() -> Path:
@@ -409,6 +410,7 @@ def _state(kept: Any) -> State:
     if not isinstance(clear, list) or not all(isinstance(c, dict) for c in clear):
         raise TypeError("clear")
     found.clear = clear
+    found.stopped = kept.get("stopped") is True
     return found
 
 

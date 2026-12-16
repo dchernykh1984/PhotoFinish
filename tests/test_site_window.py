@@ -478,6 +478,27 @@ def test_a_second_conflict_soon_stops_sending_and_a_new_device_id_sends_again(
     assert (base / "data" / "site_device.txt").read_text().strip() == win.site.device
 
 
+def test_sending_stopped_stays_stopped_over_a_restart(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stream = {"devices": [{"device_id": DEVICE, "client_revision": 120}]}
+    stub = Site((409, {}), (200, stream), (409, {}), taking(stream))
+    monkeypatch.setattr(su, "Http", lambda: stub)
+    prepare(base)
+    win = make_window()
+    add(win)
+    wait_until(lambda: win.site.stopped)
+    win.close()
+    tries = len(stub.requests)
+    again = make_window()
+    assert again.site.stopped and again.site.said == site_widgets.STOPPED
+    add(again, "16", TEN + 5)
+    pump(0.6)
+    assert len(stub.requests) == tries
+
+
 def test_not_now_for_a_new_device_id_is_asked_once(
     base: Path,
     make_window: Callable[[], mw.MainWindow],
