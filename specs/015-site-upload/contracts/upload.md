@@ -13,7 +13,7 @@ The site's side: cycling-site `specs/447-online-judge/contracts/timing-streams.m
 - 409: the revision read back with `GET` of the stream, the window's revision set to the larger of the two plus one
   and saved, the newest snapshot sent with it; a second 409 within
   ten minutes: another computer writes as this device -- sending stops, a new device id is offered.
-- 400, 422: this snapshot is not sent again; the next change sends another.
+- 400, 422: this snapshot is not sent again; the next change, or the section's OK, sends another.
 - 401, 403, 404: again every minute, and at once when the section changes.
 - Anything else, no answer, a try over its time (10 s to connect, 20 s for the answer): again after 2, 5, 10, 20 s,
   then every 30 s; a newer snapshot at once.

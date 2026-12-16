@@ -280,6 +280,9 @@ class SiteLink(QObject):
             return
         su.section(self.session).update(dialog.values())
         self._save_session()
+        if self.state.refused is not None:  # the OK tries a refused list once more
+            self.state.refused = None
+            self._save_state()
         after = su.read(self.session)
         asked = False  # the new stream's word asked already: "Not now" is an answer
         if dialog.new_device:
