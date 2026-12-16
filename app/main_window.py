@@ -254,6 +254,7 @@ class MainWindow(QMainWindow):
         self.input_view.picked.connect(self.seek_line)
         self.output_view.picked.connect(self.seek_line)
         self.output: OutputList | None = None
+        self._output_picked = False  # chosen by the referee, not open yet: it asks
         self.follow: InputFollow | None = None
         self._open_output()
         self.analysis_box = QCheckBox("Find riders (experimental)")
@@ -1800,6 +1801,11 @@ class MainWindow(QMainWindow):
                 refused = self.output.journal_error
                 if refused is not None:
                     self._say(f"Opened; the journal cannot take it: {refused}")
+        # One the referee chose that opens only at a later poll still asks first.
+        if self.output is None:
+            self._output_picked = self._output_picked or picked
+        else:
+            picked, self._output_picked = picked or self._output_picked, False
         self.site.opened(self.output, picked)  # outside the try: whatever its sidecar
         self._open_input()
 
