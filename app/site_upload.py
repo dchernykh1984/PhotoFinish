@@ -743,6 +743,7 @@ def took(state: State, answer: Answer) -> None:
         "digest": snapshot.digest,
         "count": len(snapshot.items),
         "priority": snapshot.priority,
+        "at": time.strftime("%H:%M:%S"),  # what the line says of it, over a restart too
         **record,
     }
     if state.emptied is not None and _same_target(state.emptied, record):
@@ -800,22 +801,26 @@ def clears_due(state: State, current: Target | None) -> list[dict[str, Any]]:
     return list(state.clear)
 
 
+def taken(state: State, target: Target, items: tuple[str, ...], priority: int) -> bool:
+    """The site took ``items`` for ``target`` at this priority: it holds them."""
+    sent = state.sent
+    return (
+        sent is not None
+        and _same_target(sent, target.record())
+        and sent.get("digest") == digest(items)
+        and sent.get("priority") == priority
+    )
+
+
 def due(state: State, target: Target, items: tuple[str, ...], priority: int) -> bool:
     """A snapshot of ``items`` is to be made for ``target``: the site did not take
     this list at this priority, and did not refuse it."""
-    record = target.record()
-    sent = state.sent
-    if (
-        sent is not None
-        and _same_target(sent, record)
-        and sent.get("digest") == digest(items)
-        and sent.get("priority") == priority
-    ):
+    if taken(state, target, items, priority):
         return False
     held = state.refused
     return not (
         held is not None
-        and _same_target(held, record)
+        and _same_target(held, target.record())
         and held.get("digest") == digest(items)
     )
 
