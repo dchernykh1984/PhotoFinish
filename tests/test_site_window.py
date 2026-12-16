@@ -606,6 +606,42 @@ def test_an_old_streams_removal_owed_at_a_restart_goes_at_start(
     assert stub.posts()[-1]["items"] == []
 
 
+def test_the_old_point_set_back_drops_its_removal_before_anything_goes(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    monkeypatch: pytest.MonkeyPatch,
+    asked: Referee,
+) -> None:
+    def finish_emptied(body: dict[str, Any]) -> bool:
+        return "point_number" not in body and not body["items"]
+
+    def answer(method: str, url: str, sent: dict[str, Any] | None) -> tuple[int, Any]:
+        if sent is not None and finish_emptied(sent):
+            return 503, b""  # the finish line's removal fails, and waits its pause
+        return taking()(method, url, sent)
+
+    stub = Site(answer)
+    monkeypatch.setattr(su, "Http", lambda: stub)
+    monkeypatch.setattr(su, "PAUSES_S", (30.0,))
+    prepare(base)
+    win = make_window()
+    add(win)
+    wait_until(lambda: sent(win))
+    asked.tick = True
+    answer_dialog(monkeypatch, point=3)
+    win.site.edit()
+    wait_until(lambda: any(finish_emptied(body) for body in stub.posts()))
+    said: list[str] = []
+    monkeypatch.setattr(win.site, "_say", said.append)
+    tries = len(stub.posts())
+    answer_dialog(monkeypatch, point=0, release=True)  # the finish line set back
+    win.site.edit()
+    assert su.load_state()[0].clear == []
+    pump(0.3)
+    assert not any(finish_emptied(body) for body in stub.posts()[tries:])
+    assert any("sent to again" in text for text in said)
+
+
 def test_a_new_output_under_the_same_stream_offers_no_removal(
     base: Path,
     make_window: Callable[[], mw.MainWindow],
