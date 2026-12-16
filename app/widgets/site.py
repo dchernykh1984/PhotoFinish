@@ -493,32 +493,45 @@ class SiteLink(QObject):
         elif su.read(self.session).sends and su.moved(site, now):
             self.held = True
 
-    def _ask_moved(self) -> None:
+    def _ask_moved(self) -> bool:
+        """The same PhotoFinish moved, or a second one copied; True when it went on to
+        ask for the new stream's word."""
         chosen, _ = self.ask("Moved or copied?", MOVED, [SAME, SECOND], None)
+        if chosen == SECOND and not self._renew_device():
+            return False  # still held: a copy never sends as the device it came from
         su.section(self.session).update(su.here())
         self._save_session()
         self.held = False
-        if chosen == SECOND:
-            self._new_device()
-            return
         self.write_sidecar()
+        if chosen == SECOND:
+            self._ask_release()
+            self._leave_others()
+            return True
         self.send()
+        return False
 
-    def _new_device(self) -> None:
-        """A device id of its own: a second PhotoFinish, or another computer writing
-        as this one. Its stream is new, and waits for the referee's word."""
+    def _renew_device(self) -> bool:
+        """A device id of its own, written; False, said, when it cannot be."""
         try:
             self.device = su.new_device_id()
         except OSError as error:
             self._tell(
                 f"no new device id: data/site_device.txt cannot be written: {error}"
             )
-            return
+            return False
         self.stopped = False
         self.conflicts = su.Conflicts()
+        return True
+
+    def _new_device(self) -> bool:
+        """Another computer writes as this one: a device id of its own, whose stream
+        waits for the referee's word; True when it asked for it."""
+        if not self._renew_device():
+            return False
         self.write_sidecar()
         self._ask_release()
         self._leave_others()
+        return True
 
     # -- the sidecar and the state ----------------------------------------------
 
