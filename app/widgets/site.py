@@ -655,13 +655,13 @@ class SiteLink(QObject):
             self.label.hide()
         elif not self._released(target):
             self._show(NOT_RELEASED)
-        elif self.output is not None and su.taken(
-            self.state,
-            target,
-            su.items_of(self.output.written),
-            su.read(self.session).priority,
-        ):
-            self._show(f"sent at {(self.state.sent or {}).get('at')}")
+        elif self.output is not None:
+            items = su.items_of(self.output.written)
+            priority = su.read(self.session).priority
+            if su.taken(self.state, target, items, priority):
+                self._show(f"sent at {(self.state.sent or {}).get('at')}")
+            elif (reason := su.refusal(self.state, target, items)) is not None:
+                self._show(f"refused: {reason}")  # kept over a restart
 
     def _show(self, text: str) -> None:
         """The last answer's state: in the section, in the status bar while it is no

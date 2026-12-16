@@ -785,6 +785,23 @@ def test_a_refused_list_is_said_and_waits_for_a_change(
     wait_until(lambda: sent(win))
 
 
+def test_a_refused_list_still_says_why_after_a_restart(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stub = Site((422, {"detail": "Too many items"}))
+    monkeypatch.setattr(su, "Http", lambda: stub)
+    prepare(base)
+    win = make_window()
+    add(win)
+    wait_until(lambda: win.site.said.startswith("refused"))
+    win.close()
+    again = make_window()
+    assert again.site.said == "refused: Too many items"
+    assert not again.site.label.isHidden()
+
+
 def test_the_sections_ok_tries_a_refused_list_once_more(
     base: Path,
     make_window: Callable[[], mw.MainWindow],
