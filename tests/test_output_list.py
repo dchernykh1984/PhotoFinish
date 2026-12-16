@@ -1028,3 +1028,41 @@ def test_lines_adopted_from_the_file_and_copies_are_in_the_journal(path: Path) -
     assert journal(out)[-1]["taken"] == TAKEN
     out.state_path.write_text("{broken")
     assert OutputList(path).taken == [changed]
+
+
+def test_each_write_is_handed_on_after_it_is_on_disk_before_the_journal(
+    path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    output = OutputList(path)
+    handed: list[tuple[bytes, bytes, bool]] = []
+    journal = path.with_name(path.name + ".journal.txt")
+    output.on_written = lambda data: handed.append(
+        (data, path.read_bytes(), journal.exists())
+    )
+    output.add("15", 36_000_000, "finish", Change("typed"))
+    [(data, on_disk, journaled)] = handed
+    assert data == on_disk == output.written
+    assert not journaled  # the journal comes after: one that refuses holds none back
+
+
+def test_a_listener_that_fails_changes_nothing_of_the_change(path: Path) -> None:
+    output = OutputList(path)
+
+    def broken(data: bytes) -> None:
+        raise RuntimeError("the listener's own")
+
+    output.on_written = broken
+    output.add("15", 36_000_000, "finish", Change("typed"))
+    assert path.read_bytes() == output.written != b""
+
+
+def test_a_version_written_back_after_an_outside_change_is_handed_on(
+    path: Path,
+) -> None:
+    output = OutputList(path)
+    output.add("15", 36_000_000, "finish", Change("typed"))
+    handed: list[bytes] = []
+    output.on_written = handed.append
+    path.write_bytes(b"99#0 1:0:0.000#finish#\n")
+    assert output.check_outside()
+    assert handed == [output.written] and b"15#" in handed[0]
