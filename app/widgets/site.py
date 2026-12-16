@@ -248,6 +248,7 @@ class SiteLink(QObject):
         self.write_sidecar()
         if chosen:
             self._ask_release()
+        self._leave_others()
         self._debounce.start()
 
     def written(self, data: bytes) -> None:
@@ -292,6 +293,7 @@ class SiteLink(QObject):
                 self._release(target)
             else:
                 self._ask_release(was)
+        self._leave_others()
         self.uploader.again()  # a token refused is tried again at once on the OK
         self.send()
 
@@ -334,6 +336,13 @@ class SiteLink(QObject):
             self._cleared(answer)
             return
         outcome = answer.outcome
+        current = self._current()
+        if current is None or answer.snapshot.target.record() != current.record():
+            # A target the referee left, answered late: only the counter learns.
+            if outcome is su.Outcome.SENT and answer.revision is not None:
+                self.state.revision = max(self.state.revision, answer.revision)
+                self._save_state()
+            return
         if outcome in (su.Outcome.SENT, su.Outcome.REFUSED, su.Outcome.CONFLICT):
             self._handed = None  # answered for good: the next send is a new one
         if outcome is su.Outcome.SENT:
@@ -457,6 +466,20 @@ class SiteLink(QObject):
     def _released(self, target: su.Target) -> bool:
         return su.section(self.session).get("released") == target.record()
 
+    def _current(self) -> su.Target | None:
+        """The target being sent to: set, and let go by the referee."""
+        target = self._target()
+        return target if target is not None and self._released(target) else None
+
+    def _leave_others(self) -> None:
+        """Only the released target is sent to: what waits for one the referee left
+        -- a token corrected, another point, another output -- is dropped."""
+        current = self._current()
+        record = None if current is None else current.record()
+        self.uploader.drop(lambda kept: kept.clear or kept.target.record() == record)
+        if self._handed is not None and self._handed[0] != record:
+            self._handed = None
+
     def _place(self) -> None:
         """The computer and the folder stored at the first start without a question;
         afterwards a change of either, with the site set, is asked about."""
@@ -492,6 +515,7 @@ class SiteLink(QObject):
         self.conflicts = su.Conflicts()
         self.write_sidecar()
         self._ask_release()
+        self._leave_others()
 
     # -- the sidecar and the state ----------------------------------------------
 
