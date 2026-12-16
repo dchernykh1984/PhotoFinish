@@ -257,6 +257,7 @@ class SiteLink(QObject):
             self._ask_release()
             self._leave_others()
         self._settle_status()
+        self._clears_owed()
         self._debounce.start()
 
     def written(self, data: bytes) -> None:
@@ -410,6 +411,14 @@ class SiteLink(QObject):
             self._clearing.add(old.stream())
             self.uploader.send(su.Snapshot(old, (), revision, priority, True))
 
+    def _clears_owed(self) -> None:
+        """Old streams still to empty from before a restart go at once when the current
+        target took its list already: no change of the output is waited for."""
+        current = self._current()
+        if current is not None and not (self.held or self.stopped):
+            if su.has_taken(self.state, current):
+                self._send_clears(current)
+
     def _cleared(self, answer: su.Answer) -> None:
         """An old stream's clear: done, or dropped -- said -- when the site will not
         take it (401, 403, 404, 409, 400, 422)."""
@@ -534,6 +543,7 @@ class SiteLink(QObject):
             self._ask_release()
             self._leave_others()
             return True
+        self._clears_owed()
         self.send()
         return False
 

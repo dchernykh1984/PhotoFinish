@@ -574,6 +574,38 @@ def test_the_line_is_cleared_when_the_site_is_set_aside(
     assert win.site.said == "" and win.site.label.isHidden()
 
 
+def test_an_old_streams_removal_owed_at_a_restart_goes_at_start(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    monkeypatch: pytest.MonkeyPatch,
+    asked: Referee,
+) -> None:
+    network = {"clears": False}
+
+    def answer(method: str, url: str, sent: dict[str, Any] | None) -> tuple[int, Any]:
+        if sent is not None and not sent["items"] and not network["clears"]:
+            return 503, b""
+        return taking()(method, url, sent)
+
+    stub = Site(answer)
+    monkeypatch.setattr(su, "Http", lambda: stub)
+    monkeypatch.setattr(su, "PAUSES_S", (30.0,))
+    prepare(base)
+    win = make_window()
+    add(win)
+    wait_until(lambda: sent(win))
+    asked.tick = True
+    answer_dialog(monkeypatch, token=OTHER_TOKEN)
+    win.site.edit()
+    wait_until(lambda: any(not body["items"] for body in stub.posts()))  # it failed
+    win.close()
+    network["clears"] = True  # the network back, the race over: no change comes
+    make_window()
+    wait_until(lambda: su.load_state()[0].clear == [])
+    assert stub.posts()[-1]["competition_token"] == TOKEN
+    assert stub.posts()[-1]["items"] == []
+
+
 def test_a_new_output_under_the_same_stream_offers_no_removal(
     base: Path,
     make_window: Callable[[], mw.MainWindow],
