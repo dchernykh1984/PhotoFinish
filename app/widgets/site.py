@@ -308,6 +308,7 @@ class SiteLink(QObject):
             else:
                 self._ask_release(was)
         self._leave_others()
+        self._drop_clears_of_current()  # before again(): never tried at it once more
         self._settle_status()
         self.uploader.again()  # a token refused is tried again at once on the OK
         self.send()
@@ -410,6 +411,21 @@ class SiteLink(QObject):
         for revision, old in enumerate(due, first):
             self._clearing.add(old.stream())
             self.uploader.send(su.Snapshot(old, (), revision, priority, True))
+
+    def _drop_clears_of_current(self) -> None:
+        """A clear never empties the stream being sent to: one whose stream is the
+        current one again -- the old point set back -- is dropped at once, said."""
+        current = self._current()
+        if current is None:
+            return
+        stream = current.stream()
+        kept = [c for c in self.state.clear if su.clear_target(c).stream() != stream]
+        if len(kept) == len(self.state.clear):
+            return
+        self.state.clear = kept
+        self._forget_gone_clears()
+        self._save_state()
+        self._tell("an old stream's removal is dropped: it is the stream sent to again")
 
     def _clears_owed(self) -> None:
         """Old streams still to empty from before a restart go at once when the current
