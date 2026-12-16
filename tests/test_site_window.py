@@ -502,6 +502,42 @@ def test_a_clear_past_a_day_leaves_the_uploader_too(
     assert not win.site.uploader.waiting()
 
 
+def test_the_target_left_is_not_tried_while_the_question_waits(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    monkeypatch: pytest.MonkeyPatch,
+    asked: Referee,
+) -> None:
+    def answer(method: str, url: str, sent: dict[str, Any] | None) -> tuple[int, Any]:
+        if sent is not None and sent["competition_token"] == TOKEN:
+            return 503, b""
+        return taking()(method, url, sent)
+
+    stub = Site(answer)
+    monkeypatch.setattr(su, "Http", lambda: stub)
+    monkeypatch.setattr(su, "PAUSES_S", (0.02,))
+    monkeypatch.setattr(su, "EVERY_S", 0.02)
+    prepare(base)
+    win = make_window()
+    add(win)
+    wait_until(lambda: "503" in win.site.said)
+
+    def left() -> int:
+        return sum(1 for body in stub.posts() if body["competition_token"] == TOKEN)
+
+    counts: list[int] = []
+
+    def the_box_is_open() -> None:
+        counts.append(left())
+        pump(0.3)
+        counts.append(left())
+
+    asked.during, asked.choose = the_box_is_open, site_widgets.NO
+    answer_dialog(monkeypatch, token=OTHER_TOKEN)
+    win.site.edit()
+    assert counts[0] == counts[1]
+
+
 def test_a_new_output_under_the_same_stream_offers_no_removal(
     base: Path,
     make_window: Callable[[], mw.MainWindow],
