@@ -880,6 +880,24 @@ def test_a_copy_whose_new_id_cannot_be_written_stays_held_and_sends_nothing(
     assert session.load()["site"]["device_host"] == "another-computer"
 
 
+def test_a_copy_never_sends_the_removals_owed_by_the_device_it_came_from(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    site: Site,
+    asked: Referee,
+) -> None:
+    asked.moved = site_widgets.SECOND
+    prepare(base, device_host="another-computer")
+    owed = su.Target(URL, TOKEN, 1, DEVICE, "out.txt").clear_record()
+    su.save_state(su.State(revision=7, clear=[owed]))  # copied with the folder
+    win = make_window()
+    add(win)
+    wait_until(lambda: sent(win))
+    pump(0.3)
+    assert [body["device_id"] for body in site.posts()] == [win.site.device]
+    assert su.load_state()[0].clear == []
+
+
 def test_without_the_site_a_moved_folder_is_not_asked_about(
     base: Path, make_window: Callable[[], mw.MainWindow], asked: Referee
 ) -> None:
