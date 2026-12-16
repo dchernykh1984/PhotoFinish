@@ -674,3 +674,11 @@ def test_with_no_current_target_a_clear_is_kept_for_its_day_alone() -> None:
     assert su.clears_due(state, None) == state.clear
     state.clear[0]["since"] -= su.CLEAR_FOR_S + 1
     assert su.clears_due(state, None) == []
+
+
+def test_a_test_that_undoes_its_patches_still_reaches_no_site(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.undo()
+    assert su.Http.__name__ == "_NoNetwork"
+    assert su.computer_id() == "test-computer"
