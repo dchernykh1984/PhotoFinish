@@ -937,6 +937,22 @@ def test_a_moved_question_left_unanswered_keeps_the_folder_held(
     assert session.load()["site"]["device_path"] == "/another/disk"
 
 
+def test_the_same_folder_moved_says_what_the_site_holds_already(
+    base: Path, make_window: Callable[[], mw.MainWindow], site: Site
+) -> None:
+    prepare(base)
+    win = make_window()
+    add(win)
+    wait_until(lambda: sent(win))
+    win.close()
+    saved = session.load()
+    saved["site"]["device_path"] = "/another/disk"  # then the folder was moved
+    session.save(saved)
+    again = make_window()
+    wait_until(lambda: not again.site.held)
+    assert sent(again)
+
+
 def test_without_the_site_a_moved_folder_is_not_asked_about(
     base: Path, make_window: Callable[[], mw.MainWindow], asked: Referee
 ) -> None:

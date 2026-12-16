@@ -563,6 +563,7 @@ class SiteLink(QObject):
             self._ask_release()
             self._leave_others()
             return True
+        self._settle_status()  # held at the open: said now what the site holds
         self._clears_owed()
         self.send()
         return False
