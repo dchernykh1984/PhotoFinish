@@ -801,6 +801,12 @@ def clears_due(state: State, current: Target | None) -> list[dict[str, Any]]:
     return list(state.clear)
 
 
+def has_taken(state: State, target: Target) -> bool:
+    """The site took a list for ``target``: the old streams the referee chose to
+    empty may go."""
+    return state.sent is not None and _same_target(state.sent, target.record())
+
+
 def taken(state: State, target: Target, items: tuple[str, ...], priority: int) -> bool:
     """The site took ``items`` for ``target`` at this priority: it holds them."""
     sent = state.sent
