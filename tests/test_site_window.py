@@ -538,6 +538,42 @@ def test_the_target_left_is_not_tried_while_the_question_waits(
     assert counts[0] == counts[1]
 
 
+def test_the_line_says_sent_again_when_the_released_target_comes_back(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    site: Site,
+    monkeypatch: pytest.MonkeyPatch,
+    asked: Referee,
+) -> None:
+    prepare(base)
+    win = make_window()
+    add(win)
+    wait_until(lambda: sent(win))
+    asked.choose = site_widgets.NO
+    answer_dialog(monkeypatch, token=OTHER_TOKEN)
+    win.site.edit()
+    assert win.site.said == site_widgets.NOT_RELEASED
+    answer_dialog(monkeypatch, token=TOKEN)  # back to the one the site holds
+    win.site.edit()
+    assert sent(win) and win.site.label.isHidden()
+
+
+def test_the_line_is_cleared_when_the_site_is_set_aside(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stub = Site((401, {"detail": "Invalid competition_token"}))
+    monkeypatch.setattr(su, "Http", lambda: stub)
+    prepare(base)
+    win = make_window()
+    add(win)
+    wait_until(lambda: "Invalid" in win.site.said)
+    answer_dialog(monkeypatch, url="")
+    win.site.edit()
+    assert win.site.said == "" and win.site.label.isHidden()
+
+
 def test_a_new_output_under_the_same_stream_offers_no_removal(
     base: Path,
     make_window: Callable[[], mw.MainWindow],

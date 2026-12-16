@@ -8,7 +8,6 @@ session and the upload's state are written on the window's thread only.
 
 from __future__ import annotations
 
-import time
 from collections.abc import Callable
 from typing import Any
 
@@ -255,6 +254,7 @@ class SiteLink(QObject):
         if chosen:
             self._ask_release()
             self._leave_others()
+        self._settle_status()
         self._debounce.start()
 
     def written(self, data: bytes) -> None:
@@ -305,6 +305,7 @@ class SiteLink(QObject):
             else:
                 self._ask_release(was)
         self._leave_others()
+        self._settle_status()
         self.uploader.again()  # a token refused is tried again at once on the OK
         self.send()
 
@@ -359,7 +360,7 @@ class SiteLink(QObject):
         if outcome is su.Outcome.SENT:
             su.took(self.state, answer)
             self._save_state()
-            self._show(f"sent at {time.strftime('%H:%M:%S')}")
+            self._show(f"sent at {(self.state.sent or {}).get('at')}")
             self._send_clears(answer.snapshot.target)
         elif outcome is su.Outcome.REFUSED:
             su.refused(self.state, answer)
@@ -602,6 +603,26 @@ class SiteLink(QObject):
         return su.Target(
             settings.url, settings.token, settings.point, self.device, output
         )
+
+    def _settle_status(self) -> None:
+        """What the line says once the target changed and nothing went yet: nothing
+        with no site, the word waited for, or the list the site holds already; a
+        stop, a held folder and an answer awaited keep theirs."""
+        if self.stopped or self.held:
+            return
+        target = self._target()
+        if target is None:
+            self.said = ""
+            self.label.hide()
+        elif not self._released(target):
+            self._show(NOT_RELEASED)
+        elif self.output is not None and su.taken(
+            self.state,
+            target,
+            su.items_of(self.output.written),
+            su.read(self.session).priority,
+        ):
+            self._show(f"sent at {(self.state.sent or {}).get('at')}")
 
     def _show(self, text: str) -> None:
         """The last answer's state: in the section, in the status bar while it is no
