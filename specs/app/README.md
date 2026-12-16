@@ -346,8 +346,9 @@ the site.
   another output chosen, or a new device id asks "Send ... now?". Not now leaves it waiting, said in
   the status bar, and Site...'s Send lets it go later. At start only the target let go before is
   sent to. When the new target is another stream of the site's under this device and the old one
-  holds its lines, the same question offers to remove them there: an empty list goes to the old
-  stream once the new one took its first list.
+  holds its lines, the same question offers to remove them there -- ticked, whatever the answer:
+  an empty list goes to the old stream once the new one took its first list, at start too, and is
+  dropped, said, after a day, when the old stream is sent to again, or with a new device id.
 - **When**: after a change of the output and when an output opens, at start too, whenever the
   site has not taken that list at that priority; an output opened empty empties nothing -- an
   empty list goes only after a change that left the output with no line. A new priority goes with

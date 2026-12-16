@@ -72,9 +72,12 @@ Facts about the program are from its code on 2026-12-14 (main 70b3702); about th
   the same question asks whether to remove them there. Remove: an empty snapshot goes to it once the new target has
   taken its first snapshot -- a new target not released, or refused, holds the clear until it has, or a day --
   (`clear`, a list in the upload's state, each entry with its device id); its revision is taken from the counter
-  when it is sent, as any snapshot's; each is tried like any upload, and is dropped -- said in the section -- on
-  401, 403 or 404 (the old event gone or not open to the token), on 409, after a day, or when its target becomes
-  the current one again (the referee set the old point back): a clear never empties the stream being sent to.
+  when it is sent, as any snapshot's; each is tried like any upload, and is dropped -- said in the status bar and
+  the window's log -- on 401, 403 or 404 (the old event gone or not open to the token), on 409, after a day, when
+  its target becomes the current one again (the referee set the old point back; while the question about that
+  stream waits, none of it goes), or with a new device id, whose old device's streams it names: a clear never
+  empties the stream being sent to, nor goes as a device this PhotoFinish no longer is. The box ticked stands
+  whatever the answer to the question.
 - **The upload's state** -- the revision, `sent`, `refused`, `clear` and `emptied` (its target and output's path,
   saved the moment a change empties the list, not at the debounce, and cleared by any snapshot the site takes for
   that target) -- lives in a file of its own,
