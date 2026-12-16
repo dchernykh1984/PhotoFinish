@@ -16,8 +16,8 @@
 | Key | Type | Rule |
 | --- | --- | --- |
 | revision | int | raised and saved before a snapshot is sent; only grows |
-| sent | object | the last snapshot the site took: its lines' digest, device id, address, digest of the token read as a UUID, point and priority |
-| refused | object, none | the last snapshot the site refused with 400 or 422 (its lines' digest and target): not sent again until a change |
+| sent | object | the last snapshot the site took: its lines' digest and count, device id, address, digest of the token read as a UUID, point, output path, priority, and when it took it |
+| refused | object, none | the last snapshot the site refused with 400 or 422 (its lines' digest and target): not sent again until a change, or the section's OK |
 | clear | list | old targets to empty (address, token, point, device id, since), each until the site takes it, it is refused, or a day; its revision is taken from the counter when it is sent |
 | emptied | object, none | the target and output's path a change left with no line, saved at once; cleared by any snapshot the site takes for that target |
 | stopped | bool | a second 409 within ten minutes: another computer writes as this device; sending stays stopped over a restart until a new device id |

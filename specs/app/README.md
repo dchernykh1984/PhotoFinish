@@ -25,7 +25,7 @@ FinishProtocolGeneratorPython reads as a finish file. Built by
 | `models/<model>.onnx` | A detection model, downloaded when it is chosen or found missing at start, and checked against its pinned SHA-256. |
 | `<output>.source.txt` (named as the chronometers name theirs: `finish.txt` gives `finish.source.txt`, `finish.day1` gives `finish.day1.source.txt`) | The sidecar every timing program writes: this PhotoFinish's device id, its priority, `stream=crossings` and its point, in the protocol generator's format (`specs/015-site-upload`). For a meeting run from files the output is the stream's file itself -- the generator's finish file -- with this sidecar as the file's own; through the site, the generator fetches PhotoFinish's stream into a file of its own, never into the output PhotoFinish writes. |
 | `data/site_device.txt` | This PhotoFinish's device id, `photofinish-` and 12 hex digits, made at random at the first start and written only then: it moves with the folder, and a session set aside as broken keeps it. |
-| `data/site_state.json` | The upload's state: the revision, the last list the site took and the last it refused, old streams to empty, a list a change emptied. Written in one step on the window's thread, apart from the session the recorders read; one that cannot be read is set aside, `site_state.json.broken-<ms>`, and the upload begins anew. |
+| `data/site_state.json` | The upload's state: the revision, the last list the site took -- and when -- and the last it refused, old streams to empty, a list a change emptied, and a stop after another computer was found sending as this device, kept over a restart. Written in one step on the window's thread, apart from the session the recorders read; one that cannot be read is set aside, `site_state.json.broken-<ms>`, and the upload begins anew. |
 
 Formats: [output and journal](../001-video-refinement/contracts/output-and-journal.md),
 [recorder](../001-video-refinement/contracts/recorder.md),
@@ -354,7 +354,7 @@ the site.
   the same lines at a new revision.
 - **The answers**: the line in the status bar says the last one while it is not "sent", and so
   does Site...; the window's log gets a line of each, never the token. A list the site refuses
-  (400, 422) waits for a change; a token refused, or an event not open yet (401, 403, 404), is tried
+  (400, 422) waits for a change, or Site...'s OK; a token refused, or an event not open yet (401, 403, 404), is tried
   every minute and at once on OK; anything else, no answer, or a try past its time (10 s to
   connect, 20 s for the answer) after 2, 5, 10 and 20 s, then every 30 s. A 409 reads back the
   revision the site holds for this device and sends the list past it; a second within ten minutes
