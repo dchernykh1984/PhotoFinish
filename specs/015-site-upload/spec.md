@@ -4,8 +4,9 @@
 
 **Created**: 2026-12-14
 
-**Status**: Draft. A specification only. The maintainer, 2026-12-14: "we only analyse, clarify and write the
-specification now; then a plan, and only then the building. Do not go on to building without my direct word."
+**Status**: Built in this pull request, at the maintainer's word of 2026-12-16 ("implement the other apps"). The
+maintainer, 2026-12-14: "we only analyse, clarify and write the specification now; then a plan, and only then the
+building. Do not go on to building without my direct word."
 
 **Input**: The maintainer, 2026-12-14, in cycling-site issue
 [#447](https://github.com/dchernykh1984/cycling-site/issues/447) ("Online judge") and their answers of the same

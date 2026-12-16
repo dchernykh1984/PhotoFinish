@@ -4,7 +4,8 @@
 
 **Input**: Feature specification from `/specs/015-site-upload/spec.md`
 
-**Status**: A plan only, made at the maintainer's word of 2026-12-14. No code is written until they say so.
+**Status**: Built in this pull request, at the maintainer's word of 2026-12-16 ("implement the other apps"); the
+plan, made at their word of 2026-12-14, says what the code does.
 
 ## Summary
 
@@ -84,20 +85,22 @@ specs/015-site-upload/
 ### Source Code (repository root)
 
 ```text
-app/site_upload.py      new, Qt-free: the settings' checks, the device id's check, the snapshot and its digest, the
-                        uploader thread with its timeouts and pauses, what each answer means, the sidecar's name
-                        and text
-app/session.py          + the `site` object's defaults (unknown keys kept as today)
+app/site_upload.py      new, Qt-free: the settings' checks, the device id and the computer's, the target and the
+                        snapshot with its digest, the sidecar's name and text, the upload's state, what each answer
+                        means and what it changes in the state, the uploader thread with its timeouts and pauses
+app/widgets/site.py     new: "Site..." -- address, token (masked), point, priority, the device id shown, taken on
+                        OK, Send and New device id --; the questions on a moved or copied folder and on a new
+                        target; the uploader's answers by a signal; the last answer's state; the sidecar
 app/output_list.py      + a call in `_change` after the files are written and in `check_outside` after its write
-                        back, handing the lines over; it cannot raise
-app/main_window.py      + "Site...": address, token (masked), point, priority, the device id shown, taken on OK;
-                        the questions on a moved or copied folder and on a new target; the last answer's state; the
-                        uploader's answers by a signal; the sidecar when an output opens; closing waits up to 3 s
+                        back, handing the bytes over; it cannot raise
+app/main_window.py      + the "Site..." button, the status bar's label, the output opened handed on, closing
+                        waiting up to 3 s; the site's section kept in the session as its other settings are
 app/main.py             + the window log handed to the window
 specs/app/README.md     + the Site section; the sidecar, `site_state.json` and `site_device.txt` in the Files
                         table, and the output used as the stream's file itself for a meeting run from files
-tests/                  test_site_upload (snapshots, revisions, debounce, answers, retries, device id, sidecar), a
-                        Qt test of the dialog, the question and closing
+tests/                  test_site_upload (settings, device id, targets, sidecar, state, every answer, the uploader,
+                        the transport against a local server); test_site_window (the window, the questions, the
+                        answers, the sidecar and closing, through a stub of the site)
 ```
 
 **Structure Decision**: one Qt-free module carries the feature (constitution VII); the window and the output list

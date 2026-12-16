@@ -23,6 +23,9 @@ FinishProtocolGeneratorPython reads as a finish file. Built by
 | `video/<camera>/activity.jsonl`, `analyzer.json` | Finding riders (experimental): the stretches with a rider in view, a line per segment; how far the analyser has got. |
 | `video/<camera>/suggestions.jsonl`, `suggestions.done.jsonl` | Crossings a detection model suggested; those the referee accepted or dismissed. |
 | `models/<model>.onnx` | A detection model, downloaded when it is chosen or found missing at start, and checked against its pinned SHA-256. |
+| `<output>.source.txt` (named as the chronometers name theirs: `finish.txt` gives `finish.source.txt`, `finish.day1` gives `finish.day1.source.txt`) | The sidecar every timing program writes: this PhotoFinish's device id, its priority, `stream=crossings` and its point, in the protocol generator's format (`specs/015-site-upload`). For a meeting run from files the output is the stream's file itself -- the generator's finish file -- with this sidecar as the file's own; through the site, the generator fetches PhotoFinish's stream into a file of its own, never into the output PhotoFinish writes. |
+| `data/site_device.txt` | This PhotoFinish's device id, `photofinish-` and 12 hex digits, made at random at the first start and written only then: it moves with the folder, and a session set aside as broken keeps it. |
+| `data/site_state.json` | The upload's state: the revision, the last list the site took and the last it refused, old streams to empty, a list a change emptied. Written in one step on the window's thread, apart from the session the recorders read; one that cannot be read is set aside, `site_state.json.broken-<ms>`, and the upload begins anew. |
 
 Formats: [output and journal](../001-video-refinement/contracts/output-and-journal.md),
 [recorder](../001-video-refinement/contracts/recorder.md),
@@ -326,6 +329,49 @@ helps find the moments to look at.
   and a number nobody starts with names none; the 0.8 stands. The analysers read it again when
   it changes, from their next crossing on.
 
+## Sending to the site
+
+"Site..." beside the output (`specs/015-site-upload`) holds the site's address, the event's token
+(kept as a secret, shown masked), the point -- 0 the finish line, n a control point -- and this
+PhotoFinish's priority, 1-99, 50 by default, a smaller number the more trusted; its values are
+taken on OK. With the address, the token and the point set, every change of the output goes to
+the site 400 ms after the last of a burst as the stream of this PhotoFinish's own device, in the
+timing programs' exchange: the whole list as written, with a revision that only grows, raised and
+saved before it goes, and the priority. The sending is a thread of its own: nothing the referee
+does waits for it, and the output file, its journal and its copies stay as they would be without
+the site.
+
+- **On the referee's word**: a target -- the address, the token, the point, the device and the
+  output -- is sent nothing until the referee lets it go: a new token, address or point on OK,
+  another output chosen, or a new device id asks "Send ... now?". Not now leaves it waiting, said in
+  the status bar, and Site...'s Send lets it go later. At start only the target let go before is
+  sent to. When the new target is another stream of the site's under this device and the old one
+  holds its lines, the same question offers to remove them there: an empty list goes to the old
+  stream once the new one took its first list.
+- **When**: after a change of the output and when an output opens, at start too, whenever the
+  site has not taken that list at that priority; an output opened empty empties nothing -- an
+  empty list goes only after a change that left the output with no line. A new priority goes with
+  the same lines at a new revision.
+- **The answers**: the line in the status bar says the last one while it is not "sent", and so
+  does Site...; the window's log gets a line of each, never the token. A list the site refuses
+  (400, 422) waits for a change; a token refused, or an event not open yet (401, 403, 404), is tried
+  every minute and at once on OK; anything else, no answer, or a try past its time (10 s to
+  connect, 20 s for the answer) after 2, 5, 10 and 20 s, then every 30 s. A 409 reads back the
+  revision the site holds for this device and sends the list past it; a second within ten minutes
+  means another computer sends as this device: sending stops, and Site... offers a new device id.
+  Closing waits up to 3 s for a send in flight; what was not sent goes at the next start.
+- **The folder moved or copied**: the computer's own id and the folder's path are stored at the
+  first start; afterwards, with the site set, a change of either asks, once the window is up and
+  the recorders started, whether this is the same PhotoFinish moved or a second one copied --
+  which gets a device id of its own. Nothing is sent and no sidecar written until it is answered.
+- **The sidecar** beside the output is written when an output opens and after a change of the
+  priority, the point or the device id, with or without the site; one that cannot be written is
+  said once and tried again every 2 s, and the output opens whatever happens to it.
+- **Two sources of one crossing**: where PhotoFinish corrects a chronometer's crossings, that
+  chronometer sends nothing to the site -- its section left empty -- and PhotoFinish's stream is
+  the line's; the protocol generator keeps the more trusted time of a crossing when its "Minimal
+  lap time" is set.
+
 ## Exporting video
 
 "Export video..." under the cameras (`specs/011-video-export`) lists the cameras with video
@@ -342,6 +388,9 @@ closed.
 
 ## Known limits
 
+- Sending to the site: the name of the site's address is looked up with no time limit of its
+  own (the standard library gives it none); a lookup that hangs is waited out before the next
+  try.
 - One PhotoFinish to a computer, and one PhotoFinish Camera to a phone: a second at the same
   time is not provided for. Two windows from one folder would share its session, its output and
   its recorders, and from two folders the cameras' ports. The phone app opened twice (started
