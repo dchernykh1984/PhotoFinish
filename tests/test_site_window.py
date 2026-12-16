@@ -311,6 +311,35 @@ def test_a_new_output_asks_before_it_goes_and_not_now_sends_nothing(
     assert site.posts()[0]["items"] == ["21#0 10:00:01.000#finish#"]
 
 
+def test_an_output_chosen_but_opened_at_a_later_poll_still_asks_first(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    site: Site,
+    monkeypatch: pytest.MonkeyPatch,
+    asked: Referee,
+) -> None:
+    prepare(base)
+    win = make_window()
+    real = mw.OutputList
+    tries: list[Path] = []
+
+    def held_once(path: Path) -> output_list.OutputList:
+        tries.append(path)
+        if len(tries) == 1:
+            raise OSError("held by another program")
+        return real(path)
+
+    monkeypatch.setattr(mw, "OutputList", held_once)
+    monkeypatch.setattr(
+        mw.QFileDialog, "getSaveFileName", lambda *a: (str(base / "day2.txt"), "")
+    )
+    win.choose_output()
+    assert win.output is None and asked.questions == []
+    win.poll()
+    assert win.output is not None
+    assert len(asked.questions) == 1
+
+
 def test_a_new_token_offers_to_empty_the_old_stream_once_the_new_one_took_its_list(
     base: Path,
     make_window: Callable[[], mw.MainWindow],
