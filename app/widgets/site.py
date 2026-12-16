@@ -573,7 +573,13 @@ class SiteLink(QObject):
             )
             return False
         self.stopped = self.state.stopped = False
+        # The removals owed are the old device's streams: never sent as it from here.
+        owed = len(self.state.clear)
+        self.state.clear = []
+        self._forget_gone_clears()
         self._save_state()
+        if owed:
+            self._tell("the old device's owed removals are dropped with its id")
         self.conflicts = su.Conflicts()
         return True
 
