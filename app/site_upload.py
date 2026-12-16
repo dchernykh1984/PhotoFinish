@@ -758,7 +758,23 @@ def refused(state: State, answer: Answer) -> None:
     if snapshot.clear:
         state.clear = [c for c in state.clear if not _clears(c, snapshot)]
         return
-    state.refused = {"digest": snapshot.digest, **snapshot.target.record()}
+    state.refused = {
+        "digest": snapshot.digest,
+        "reason": answer.reason,  # said again over a restart, while it holds
+        **snapshot.target.record(),
+    }
+
+
+def refusal(state: State, target: Target, items: tuple[str, ...]) -> str | None:
+    """Why the site refused ``items`` for ``target``, when it did; None when not."""
+    held = state.refused
+    if (
+        held is not None
+        and _same_target(held, target.record())
+        and held.get("digest") == digest(items)
+    ):
+        return str(held.get("reason") or "")
+    return None
 
 
 def caught_up(state: State, answer: Answer) -> None:
@@ -823,12 +839,7 @@ def due(state: State, target: Target, items: tuple[str, ...], priority: int) -> 
     this list at this priority, and did not refuse it."""
     if taken(state, target, items, priority):
         return False
-    held = state.refused
-    return not (
-        held is not None
-        and _same_target(held, target.record())
-        and held.get("digest") == digest(items)
-    )
+    return refusal(state, target, items) is None
 
 
 def empties(state: State, target: Target, items: tuple[str, ...]) -> bool:
