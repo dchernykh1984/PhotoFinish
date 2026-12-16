@@ -397,6 +397,25 @@ def test_a_target_the_referee_left_is_sent_nothing_more(
     assert win.site.label.isHidden()
 
 
+def test_a_clear_goes_only_once_its_revision_is_kept(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    site: Site,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    current = prepare(base)
+    win = make_window()
+    old = su.Target(URL, OTHER_TOKEN, 0, DEVICE, "out.txt")
+    win.site.state.clear = [old.clear_record()]
+
+    def full(state: su.State) -> None:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(su, "save_state", full)
+    win.site._send_clears(current)
+    assert not win.site.uploader.waiting()  # nothing handed on: the revision not kept
+
+
 def test_a_new_output_under_the_same_stream_offers_no_removal(
     base: Path,
     make_window: Callable[[], mw.MainWindow],

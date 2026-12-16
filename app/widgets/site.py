@@ -378,22 +378,23 @@ class SiteLink(QObject):
 
     def _send_clears(self, current: su.Target) -> None:
         """The old streams the referee chose to empty, once the current one took its
-        first snapshot."""
-        changed = False
-        for kept in su.clears_due(self.state, current):
-            old = su.clear_target(kept)
-            key = old.stream()
-            if key in self._clearing:
-                continue
-            self.state.revision += 1
-            changed = True
-            self._clearing.add(key)
-            priority = su.read(self.session).priority
-            self.uploader.send(
-                su.Snapshot(old, (), self.state.revision, priority, True)
-            )
-        if changed:
-            self._save_state()
+        first snapshot: their revisions raised and saved before any goes, as every
+        snapshot's; with the state not saved, none goes -- tried at the next list."""
+        due = [
+            old
+            for old in map(su.clear_target, su.clears_due(self.state, current))
+            if old.stream() not in self._clearing
+        ]
+        if not due:
+            return
+        first = self.state.revision + 1
+        self.state.revision += len(due)
+        if not self._save_state():
+            return
+        priority = su.read(self.session).priority
+        for revision, old in enumerate(due, first):
+            self._clearing.add(old.stream())
+            self.uploader.send(su.Snapshot(old, (), revision, priority, True))
 
     def _cleared(self, answer: su.Answer) -> None:
         """An old stream's clear: done, or dropped -- said -- when the site will not
