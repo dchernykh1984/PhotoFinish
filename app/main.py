@@ -43,7 +43,7 @@ def main() -> None:
     if sys.platform.startswith("linux"):
         qapp.setDesktopFileName(_APP_NAME.lower().replace(" ", "-"))
 
-    window = MainWindow()
+    window = MainWindow(log)
     window.show()
     code = qapp.exec()
     if log is not None:

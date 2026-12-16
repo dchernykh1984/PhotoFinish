@@ -111,9 +111,11 @@ from app.widgets.camera_view import CameraView
 from app.widgets.decode_worker import DecodeWorker
 from app.widgets.lists import LinesView, input_rows, output_rows
 from app.widgets.number_field import NumberField
+from app.widgets.site import SiteLink
 from app.widgets.sound import SoundPlayer
 from app.widgets.timeline import Timeline
 from app.widgets.whole_label import WholeLabel
+from app.window_log import WindowLog
 
 POLL_MS = 500
 PLAY_MS = 15  # how often playing looks for the next frame: oftener than any camera's
@@ -161,10 +163,18 @@ class Camera:
 
 
 class MainWindow(QMainWindow):
-    def __init__(self) -> None:
+    def __init__(self, log: WindowLog | None = None) -> None:
         super().__init__()
         self.setWindowTitle("PhotoFinish")
         self.session = session.load()
+        # The output sent to the site and its sidecar (015): before any output opens.
+        self.site = SiteLink(
+            self,
+            self.session,
+            self._save_session,
+            self._say,
+            None if log is None else log.write,
+        )
         self.cameras: dict[str, Camera] = {}
         self.current: str | None = None
         self.place: int | None = None  # the frame shown, in the camera's index
@@ -311,6 +321,8 @@ class MainWindow(QMainWindow):
         self.timer.start(POLL_MS)
         self.poll()
         self._show_suggestions()
+        self.statusBar().addPermanentWidget(self.site.label)
+        QTimer.singleShot(0, self.site.start)  # once shown: the recorders never wait
 
     # -- layout ----------------------------------------------------------------
 
@@ -396,6 +408,13 @@ class MainWindow(QMainWindow):
         timing.addWidget(self.number, stretch=1)
         timing.addWidget(self.finish)
         timing.addWidget(self.output_button)
+        site_button = QPushButton("Site...")
+        site_button.setToolTip(
+            "Send the output to the site, and set this PhotoFinish's priority"
+        )
+        site_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        site_button.clicked.connect(self.site.edit)
+        timing.addWidget(site_button)
         zone_button = QPushButton("Zone")
         zone_button.setToolTip("Click two corners of where riders pass the line")
         zone_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -1002,7 +1021,7 @@ class MainWindow(QMainWindow):
             return
         self.session["output"] = path
         self._save_session()
-        self._open_output()
+        self._open_output(picked=True)
 
     def add_crossing(self) -> None:
         """A crossing for the typed number at the frame shown."""
@@ -1763,9 +1782,10 @@ class MainWindow(QMainWindow):
         frames = [frame.ref()]
         return line_ms, Change("frame", camera.id, frames, None, self._offsets())
 
-    def _open_output(self, again: bool = False) -> None:
+    def _open_output(self, again: bool = False, picked: bool = False) -> None:
         """The output chosen opened, and the input followed into it. One that cannot
-        be opened -- held a moment by another program -- is tried at every poll."""
+        be opened -- held a moment by another program -- is tried at every poll.
+        ``picked``: by the referee just now, which asks before it goes to the site."""
         chosen = str(self.session.get("output") or "")
         _name_file(self.output_button, "Output", chosen)
         self.output = None
@@ -1780,6 +1800,7 @@ class MainWindow(QMainWindow):
                 refused = self.output.journal_error
                 if refused is not None:
                     self._say(f"Opened; the journal cannot take it: {refused}")
+        self.site.opened(self.output, picked)  # outside the try: whatever its sidecar
         self._open_input()
 
     def _finish_mode(self, on: bool) -> None:
@@ -2376,6 +2397,7 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 - Qt's name
         """The window goes; the recorders keep recording."""
         self.timer.stop()
+        self.site.close()  # a send in flight waited for up to 3 s
         self.play_timer.stop()
         self.sound.stop()
         for job in (self._job, self._numbers_job):  # stopped, any answer ignored

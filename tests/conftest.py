@@ -20,7 +20,7 @@ from PySide6.QtCore import QObject, QProcess
 from PySide6.QtWidgets import QApplication
 
 from app import main_window as mw
-from app import output_list, paths
+from app import output_list, paths, site_upload
 from app.recorder import launcher
 
 _app = QApplication.instance() or QApplication([])
@@ -42,6 +42,21 @@ def copies(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(output_list, "_copies", lambda: folder)
         yield folder
+
+
+class _NoNetwork:
+    """The site's transport in a test that sets none: no request leaves the test."""
+
+    def request(self, *args: object) -> tuple[int, bytes]:
+        raise OSError("no network in the tests")
+
+
+@pytest.fixture(autouse=True)
+def no_site(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No window reaches a site, nor asks the system for the computer's id: one that
+    sends gets a transport with no network, and every test runs on one computer."""
+    monkeypatch.setattr(site_upload, "Http", _NoNetwork)
+    monkeypatch.setattr(site_upload, "computer_id", lambda: "test-computer")
 
 
 @pytest.fixture
