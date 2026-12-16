@@ -664,7 +664,7 @@ def test_a_moved_folder_is_asked_about_once_shown_and_the_same_keeps_its_id(
     assert win.site.held  # asked once the window is up: the recorders never wait
     add(win)
     win.site.send()
-    assert site.requests == []  # nothing goes until it is answered
+    assert not win.site.uploader.waiting()  # nothing handed on until it is answered
     wait_until(lambda: sent(win))
     assert asked.questions[0][0] == site_widgets.MOVED
     assert win.site.device == DEVICE

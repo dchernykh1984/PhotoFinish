@@ -478,16 +478,16 @@ def test_again_tries_every_waiting_snapshot_at_once(
 
 
 def test_closing_waits_for_a_send_in_flight_and_no_longer_than_its_time() -> None:
-    gate = threading.Event()
+    gate, started = threading.Event(), threading.Event()
 
     def slow(*_: object) -> tuple[int, Any]:
+        started.set()
         gate.wait(5)
         return took(1)
 
     uploader = su.Uploader(Heard(), Site(slow))
     uploader.send(snapshot())
-    wait_for(uploader.waiting)
-    time.sleep(0.05)  # the send in flight
+    assert started.wait(5)  # in flight now, not only queued
     assert not uploader.close(0.05)
     gate.set()
     assert uploader.close(2)
