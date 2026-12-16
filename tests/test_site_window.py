@@ -665,6 +665,48 @@ def test_a_removal_ticked_with_not_now_waits_for_the_send(
     assert cleared["competition_token"] == TOKEN and cleared["items"] == []
 
 
+def test_no_removal_of_the_stream_asked_about_goes_while_the_question_waits(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    monkeypatch: pytest.MonkeyPatch,
+    asked: Referee,
+) -> None:
+    network = {"clears": False}
+
+    def finish_emptied(body: dict[str, Any]) -> bool:
+        return "point_number" not in body and not body["items"]
+
+    def answer(method: str, url: str, sent: dict[str, Any] | None) -> tuple[int, Any]:
+        if sent is not None and finish_emptied(sent) and not network["clears"]:
+            return 503, b""
+        return taking()(method, url, sent)
+
+    stub = Site(answer)
+    monkeypatch.setattr(su, "Http", lambda: stub)
+    monkeypatch.setattr(su, "PAUSES_S", (0.05,))
+    monkeypatch.setattr(su, "EVERY_S", 0.05)
+    prepare(base)
+    win = make_window()
+    add(win)
+    wait_until(lambda: sent(win))
+    asked.tick = True
+    answer_dialog(monkeypatch, point=3)
+    win.site.edit()
+    wait_until(lambda: any(finish_emptied(body) for body in stub.posts()))
+    counts: list[int] = []
+
+    def the_box_is_open() -> None:
+        network["clears"] = True  # the network back while the box waits
+        counts.append(sum(map(finish_emptied, stub.posts())))
+        pump(0.3)
+        counts.append(sum(map(finish_emptied, stub.posts())))
+
+    asked.during, asked.tick = the_box_is_open, False
+    answer_dialog(monkeypatch, point=0)  # the finish line set back: it asks
+    win.site.edit()
+    assert counts[0] == counts[1]
+
+
 def test_a_new_output_under_the_same_stream_offers_no_removal(
     base: Path,
     make_window: Callable[[], mw.MainWindow],

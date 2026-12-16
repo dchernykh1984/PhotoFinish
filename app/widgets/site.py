@@ -478,6 +478,11 @@ class SiteLink(QObject):
             if target is not None and not self.held:
                 self.send()
             return
+        # No removal of the stream asked about goes while the box waits -- the old
+        # point set back; kept, it goes after Not now with the next list taken.
+        asked = target.stream()
+        self.uploader.drop(lambda kept: not kept.clear or kept.target.stream() != asked)
+        self._clearing.discard(asked)
         lines = len(su.items_of(self.output.written)) if self.output else 0
         where = (
             "the finish line" if target.point == 0 else f"control point {target.point}"
