@@ -52,11 +52,14 @@ class _NoNetwork:
 
 
 @pytest.fixture(autouse=True)
-def no_site(monkeypatch: pytest.MonkeyPatch) -> None:
+def no_site() -> Iterator[None]:
     """No window reaches a site, nor asks the system for the computer's id: one that
-    sends gets a transport with no network, and every test runs on one computer."""
-    monkeypatch.setattr(site_upload, "Http", _NoNetwork)
-    monkeypatch.setattr(site_upload, "computer_id", lambda: "test-computer")
+    sends gets a transport with no network, and every test runs on one computer.
+    Patched apart from ``monkeypatch``, which a test may undo."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(site_upload, "Http", _NoNetwork)
+        patch.setattr(site_upload, "computer_id", lambda: "test-computer")
+        yield
 
 
 @pytest.fixture
