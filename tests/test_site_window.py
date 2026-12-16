@@ -445,6 +445,32 @@ def test_a_clear_goes_only_once_its_revision_is_kept(
     assert not win.site.uploader.waiting()  # nothing handed on: the revision not kept
 
 
+def test_a_clear_past_a_day_leaves_the_uploader_too(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def answer(method: str, url: str, sent: dict[str, Any] | None) -> tuple[int, Any]:
+        if sent is not None and sent["competition_token"] == OTHER_TOKEN:
+            return 500, b""
+        return taking()(method, url, sent)
+
+    stub = Site(answer)
+    monkeypatch.setattr(su, "Http", lambda: stub)
+    monkeypatch.setattr(su, "PAUSES_S", (30.0,))  # the failed clear waits its pause
+    current = prepare(base)
+    win = make_window()
+    old = su.Target(URL, OTHER_TOKEN, 0, DEVICE, "out.txt")
+    win.site.state.clear = [old.clear_record()]
+    win.site._send_clears(current)
+    wait_until(lambda: stub.posts() != [])
+    pump(0.1)
+    assert win.site.uploader.waiting()
+    win.site.state.clear[0]["since"] -= su.CLEAR_FOR_S + 1
+    win.site._send_clears(current)
+    assert not win.site.uploader.waiting()
+
+
 def test_a_new_output_under_the_same_stream_offers_no_removal(
     base: Path,
     make_window: Callable[[], mw.MainWindow],
