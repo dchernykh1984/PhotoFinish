@@ -1,5 +1,12 @@
 <!--
 Sync Impact Report
+- Version: 2.1.0 -> 2.2.0 (maintainer's word of 2026-12-14, cycling-site issue #447: "teach it
+  to write to the site"; built at their word of 2026-12-16).
+- Constraints: "offline first" now lets PhotoFinish send the referee's output to the site the
+  referee sets, optional and best effort: nothing waits for it, nothing is lost without a
+  network, and the race still needs no internet. Specification 015 follows.
+
+Earlier:
 - Version: 2.0.0 -> 2.1.0 (maintainer's decision of 2026-11-10).
 - Constraints: "offline first" now lets PhotoFinish download a detection model the referee
   chooses, from a pinned source checked by its SHA-256, when it is chosen or found missing at
@@ -102,7 +109,8 @@ AI credit anywhere. Every change goes through a pull request from a branch off `
   over a local network. A model for analysis is a file the referee chooses: one of the presets,
   which PhotoFinish downloads from its pinned source when it is chosen, or at start when it is
   missing, and checks against its SHA-256 before keeping it next to itself; or a file of the
-  referee's own.
+  referee's own. The referee's output may go to the site the referee sets, optional and best
+  effort: nothing waits for it, and without a network nothing is sent and nothing is lost.
 
 ## Development Workflow
 
@@ -122,4 +130,4 @@ the detail and are kept consistent with it. The maintainer amends it through a p
 bumps the version -- MAJOR for a principle removed or redefined, MINOR for one added or materially
 expanded, PATCH for wording -- and updates the Last Amended date.
 
-**Version**: 2.1.0 | **Ratified**: 2026-10-28 | **Last Amended**: 2026-11-10
+**Version**: 2.2.0 | **Ratified**: 2026-10-28 | **Last Amended**: 2026-12-17
