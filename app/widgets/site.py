@@ -390,6 +390,7 @@ class SiteLink(QObject):
             for old in map(su.clear_target, su.clears_due(self.state, current))
             if old.stream() not in self._clearing
         ]
+        self._forget_gone_clears()
         if not due:
             return
         first = self.state.revision + 1
@@ -405,8 +406,12 @@ class SiteLink(QObject):
         """An old stream's clear: done, or dropped -- said -- when the site will not
         take it (401, 403, 404, 409, 400, 422)."""
         snapshot, outcome = answer.snapshot, answer.outcome
-        if outcome is su.Outcome.FAILED:
-            return  # tried again after its pause; past a day, dropped at the next send
+        if outcome is su.Outcome.FAILED:  # tried again after its pause, a day at most
+            su.clears_due(self.state, self._current())
+            if self._forget_gone_clears():
+                self._tell("an old stream's removal was given up after a day")
+                self._save_state()
+            return
         self._clearing.discard(snapshot.target.stream())
         if outcome is su.Outcome.SENT:
             su.took(self.state, answer)
@@ -419,6 +424,15 @@ class SiteLink(QObject):
             )
             self._tell(f"the old stream was not emptied, and is left: {answer.reason}")
         self._save_state()
+
+    def _forget_gone_clears(self) -> bool:
+        """Clears the state no longer keeps -- past a day, or the current stream
+        again -- leave the uploader too; True when one did."""
+        kept = {su.clear_target(c).stream() for c in self.state.clear}
+        gone = self._clearing - kept
+        self.uploader.drop(lambda s: not s.clear or s.target.stream() in kept)
+        self._clearing &= kept
+        return bool(gone)
 
     # -- the referee's word -----------------------------------------------------
 

@@ -666,3 +666,11 @@ def test_an_address_the_request_cannot_write_is_a_failure() -> None:
     error = UnicodeEncodeError("ascii", "x", 0, 1, "no")
     answer = su.post(Site((0, error)), snapshot())
     assert answer.outcome is su.Outcome.FAILED
+
+
+def test_with_no_current_target_a_clear_is_kept_for_its_day_alone() -> None:
+    old = target(point=2)
+    state = su.State(clear=[old.clear_record()])
+    assert su.clears_due(state, None) == state.clear
+    state.clear[0]["since"] -= su.CLEAR_FOR_S + 1
+    assert su.clears_due(state, None) == []

@@ -785,11 +785,12 @@ class Conflicts:
         )
 
 
-def clears_due(state: State, current: Target) -> list[dict[str, Any]]:
+def clears_due(state: State, current: Target | None) -> list[dict[str, Any]]:
     """The old streams to empty now that the current target took a snapshot: those
     past a day, or whose stream is the current one again, dropped first -- a clear
-    never empties the stream being sent to."""
-    now, stream = time.time(), current.stream()
+    never empties the stream being sent to. With no current target, the day alone."""
+    now = time.time()
+    stream = None if current is None else current.stream()
     state.clear = [
         c
         for c in state.clear
