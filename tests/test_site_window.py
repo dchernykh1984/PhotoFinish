@@ -366,6 +366,37 @@ def test_an_old_stream_the_site_will_not_empty_is_dropped_and_said(
     assert len(stub.posts()) == 3  # tried once: dropped, not again every minute
 
 
+def test_a_target_the_referee_left_is_sent_nothing_more(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    monkeypatch: pytest.MonkeyPatch,
+    asked: Referee,
+) -> None:
+    def answer(method: str, url: str, sent: dict[str, Any] | None) -> tuple[int, Any]:
+        if sent is not None and sent["competition_token"] == TOKEN:
+            return 401, {"detail": "Invalid competition_token"}
+        return taking()(method, url, sent)
+
+    stub = Site(answer)
+    monkeypatch.setattr(su, "Http", lambda: stub)
+    monkeypatch.setattr(su, "NOT_ALLOWED_S", 0.05)
+    prepare(base)
+    win = make_window()
+    add(win)
+    wait_until(lambda: "Invalid" in win.site.said)
+
+    def mistyped() -> int:
+        return sum(1 for body in stub.posts() if body["competition_token"] == TOKEN)
+
+    answer_dialog(monkeypatch, token=OTHER_TOKEN)  # the token corrected
+    win.site.edit()
+    tries = mistyped()
+    wait_until(lambda: sent(win))
+    pump(0.3)
+    assert mistyped() == tries
+    assert win.site.label.isHidden()
+
+
 def test_a_new_output_under_the_same_stream_offers_no_removal(
     base: Path,
     make_window: Callable[[], mw.MainWindow],
