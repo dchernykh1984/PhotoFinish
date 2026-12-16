@@ -591,6 +591,23 @@ def test_a_refused_list_is_said_and_waits_for_a_change(
     wait_until(lambda: sent(win))
 
 
+def test_the_sections_ok_tries_a_refused_list_once_more(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stub = Site((422, {"detail": "Too many items"}), taking())
+    monkeypatch.setattr(su, "Http", lambda: stub)
+    prepare(base)
+    win = make_window()
+    add(win)
+    wait_until(lambda: win.site.said.startswith("refused"))
+    answer_dialog(monkeypatch)  # OK, nothing changed: the site may take it now
+    win.site.edit()
+    wait_until(lambda: sent(win))
+    assert len(stub.posts()) == 2
+
+
 def test_a_state_that_cannot_be_saved_sends_nothing_and_is_tried_again(
     base: Path,
     make_window: Callable[[], mw.MainWindow],
