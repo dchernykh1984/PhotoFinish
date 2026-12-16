@@ -494,12 +494,14 @@ class SiteLink(QObject):
                 f"{old.url}, token {old.token[:8]}..., point {old.point}"
             )
         chosen, remove = self.ask("Send to the site", text, [YES, NO], box)
+        if remove and old is not None:
+            # The referee's word on the old stream stands whatever the answer: it waits
+            # until the new target takes its first list, a day at most (research R2).
+            self.state.clear.append(old.clear_record())
+            self._save_state()
         if chosen != YES:
             self._show(NOT_RELEASED)
             return
-        if remove and old is not None:
-            self.state.clear.append(old.clear_record())
-            self._save_state()
         self._release(target)
 
     def _holds_lines(self, old: su.Target, new: su.Target) -> bool:

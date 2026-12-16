@@ -642,6 +642,29 @@ def test_the_old_point_set_back_drops_its_removal_before_anything_goes(
     assert any("sent to again" in text for text in said)
 
 
+def test_a_removal_ticked_with_not_now_waits_for_the_send(
+    base: Path,
+    make_window: Callable[[], mw.MainWindow],
+    site: Site,
+    monkeypatch: pytest.MonkeyPatch,
+    asked: Referee,
+) -> None:
+    prepare(base)
+    win = make_window()
+    add(win)
+    wait_until(lambda: sent(win))
+    asked.tick, asked.choose = True, site_widgets.NO
+    answer_dialog(monkeypatch, token=OTHER_TOKEN)
+    win.site.edit()
+    assert len(su.load_state()[0].clear) == 1  # kept, though nothing goes yet
+    answer_dialog(monkeypatch, release=True)  # Site..., Send
+    win.site.edit()
+    wait_until(lambda: su.load_state()[0].clear == [])
+    new, cleared = site.posts()[-2:]
+    assert new["competition_token"] == OTHER_TOKEN and new["items"]
+    assert cleared["competition_token"] == TOKEN and cleared["items"] == []
+
+
 def test_a_new_output_under_the_same_stream_offers_no_removal(
     base: Path,
     make_window: Callable[[], mw.MainWindow],
