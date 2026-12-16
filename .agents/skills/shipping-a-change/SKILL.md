@@ -55,6 +55,16 @@ bump; `chore:`, `ci:`, `docs:`, `test:`, `refactor:` do not.
 Merges to `main` are done with **rebase**, so every commit subject you write
 ends up in the public history and in the changelog. Write them for that reader.
 
+GitHub's "Rebase and merge" takes at most 100 commits: over that it refuses,
+saying the branch "cannot be rebased due to conflicts" (`gh api
+repos/<owner>/<repo>/pulls/<n> --jq .rebaseable` is `false`). So a pull request
+holds at most 99 commits. Count `git log --oneline <base>..HEAD` before each
+push; the 100th commit starts the next branch from the current tip
+(`<branch>-2`, then `-3`), with a pull request whose base is the previous pull
+request's branch - a chain. Later commits go on the newest branch. Each body
+says its part ("Part 2 of 3") and the order: the first into `main` by rebase;
+then the next one's base becomes `main`, it is rebased on it, and so on.
+
 ## Opening the PR
 
 ```
