@@ -17,6 +17,7 @@ polls, and every change checks first.
 
 from __future__ import annotations
 
+import contextlib
 import functools
 import hashlib
 import json
@@ -101,6 +102,8 @@ class OutputList:
         self.outside_kept = False  # an outside version kept: for the window to say
         self.copy_refused: OSError | None = None  # for the window to say; done anyway
         self._copied: bytes | None = None  # what the newest copy holds, once known
+        # Told the bytes of each write once it is on disk: the site's upload (015).
+        self.on_written: Callable[[bytes], None] | None = None
         try:
             self._load()
         except JournalError as error:  # the files are written: the list is usable
@@ -108,6 +111,11 @@ class OutputList:
 
     def texts(self) -> list[str]:
         return [line.text for line in self.lines]
+
+    @property
+    def written(self) -> bytes:
+        """The output file as this list last wrote it."""
+        return self._written or b""
 
     # -- changes ---------------------------------------------------------------
 
@@ -226,6 +234,7 @@ class OutputList:
             if not self._keep_outside_version(polled=True):
                 return False
             self._write()
+            self._hand_over()
         return True
 
     # -- inside ----------------------------------------------------------------
@@ -252,6 +261,7 @@ class OutputList:
                 self._write_state_back()
                 raise
             self._keep_copy()
+            self._hand_over()  # before the journal: one that refuses holds nothing back
 
     @contextmanager
     def _journaled(self) -> Iterator[None]:
@@ -405,6 +415,13 @@ class OutputList:
             name = backup.name if backup else None
             self._outside.append(_entry("outside_change", backup=name))
         return True
+
+    def _hand_over(self) -> None:
+        """The bytes just written handed to whoever sends them on (specs/015, R2): it
+        only takes them, and nothing it does reaches the change."""
+        if self.on_written is not None:
+            with contextlib.suppress(Exception):
+                self.on_written(self.written)
 
     def _write(self) -> None:
         """The state, then the output file, each in one step: after a crash between
