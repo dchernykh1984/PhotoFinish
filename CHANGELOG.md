@@ -1,5 +1,59 @@
 # Changelog
 
+## [0.16.0](https://github.com/dchernykh1984/PhotoFinish/compare/v0.15.3...v0.16.0) (2026-12-17)
+
+
+### Features
+
+* **output:** each write of the output is handed on once it is on disk and before its journal, and nothing a listener does reaches the change ([e010dbf](https://github.com/dchernykh1984/PhotoFinish/commit/e010dbf76d5a8a50dc276bd56b5dd3f0bfe2b753))
+* **site:** Site... sends every change of the output to the site on the referee's word, with its priority, shows the last answer, asks when the folder moved or was copied, and writes the sidecar beside the output ([e6ec36e](https://github.com/dchernykh1984/PhotoFinish/commit/e6ec36ebe756ab7337c2f261367a629b2a846e20))
+* **site:** the site's exchange without Qt -- the settings, the device id, a target and its snapshot, the sidecar, the upload's state, what each answer means and an uploader thread of its own ([1968d6f](https://github.com/dchernykh1984/PhotoFinish/commit/1968d6fcfcf062263b5bea0cff74e36fae871832))
+
+
+### Bug Fixes
+
+* **site:** a copy whose new device id cannot be written stays held, its place not stored, and sends nothing as the device it was copied from (review) ([2b4c403](https://github.com/dchernykh1984/PhotoFinish/commit/2b4c403021b6b3d1bc48f5804f8e89731f2d0866))
+* **site:** a new device id drops the removals owed by the device it replaces, said, so a copy never empties a stream as the device it came from (review) ([6a804a0](https://github.com/dchernykh1984/PhotoFinish/commit/6a804a056d8501c191a716f8ef8835b56cf21f4c))
+* **site:** a new device id's stream asks the referee once -- Not now is an answer, not asked again by the same OK (review) ([5153504](https://github.com/dchernykh1984/PhotoFinish/commit/51535042b4d83c5208f5357abb7233d57f0cad83))
+* **site:** a question closed with no button pressed answers nothing -- the moved-or-copied one leaves the folder held, asked again, never a new device id by default (review) ([7d71143](https://github.com/dchernykh1984/PhotoFinish/commit/7d7114338051eeca9d96bb570296f29509b65bc8))
+* **site:** a refused list keeps its reason, and after a restart the line still says why nothing goes, not silence (review) ([0afae6d](https://github.com/dchernykh1984/PhotoFinish/commit/0afae6d18ff4272d527f8d720ef61dc23f3e4523))
+* **site:** a removal the referee ticked stands though the answer was Not now -- it waits for the new target's first list, a day at most, as the research says (review) ([8146c2a](https://github.com/dchernykh1984/PhotoFinish/commit/8146c2a7f61878607397953add80cf2dbb28c8c3))
+* **site:** a target the referee left -- a token corrected, another point or output -- is sent nothing more, and its late answers change only the revision (review) ([af3b89b](https://github.com/dchernykh1984/PhotoFinish/commit/af3b89b5251157e936688df88086bcf17fbe80ac))
+* **site:** an old stream's clear goes only once its revision is saved, as every snapshot's, and none while the upload's state cannot be (review) ([ea2e420](https://github.com/dchernykh1984/PhotoFinish/commit/ea2e420bdd4355e882d4ba6c7c91e66094d991aa))
+* **site:** an old stream's removal past its day leaves the uploader as it leaves the state, said, never tried again every 30 s (review) ([8f98b4b](https://github.com/dchernykh1984/PhotoFinish/commit/8f98b4b959ac97a4acb3c82f1c820d0af47b6513))
+* **site:** an old stream's removal still owed at a restart goes at start when the current target took its list, not only after the next change of the output (review) ([49ab02c](https://github.com/dchernykh1984/PhotoFinish/commit/49ab02ce81ebf3ca440744a2f9f8f17a760058fd))
+* **site:** an output the referee chose that opens only at a later poll still asks before it goes to the site (review) ([d3b21c9](https://github.com/dchernykh1984/PhotoFinish/commit/d3b21c9db79e251b62d59425bd278769b2227900))
+* **site:** sending stopped by a second 409 stays stopped over a restart until a new device id, never writing past the other computer's list once more (review) ([7d4e2ca](https://github.com/dchernykh1984/PhotoFinish/commit/7d4e2ca05155e98fa450b71c2b54214d2d1dc237))
+* **site:** the input follows into a new output before the site asks for the referee's word, so a poll while the question waits never writes into the output left (review) ([2b9e1e6](https://github.com/dchernykh1984/PhotoFinish/commit/2b9e1e698a05467e67fc5c3747c373f9ea9e2274))
+* **site:** the old point set back drops its removal at once, said, before anything is tried again -- it never empties the stream sent to, not even for a moment (review) ([8b15528](https://github.com/dchernykh1984/PhotoFinish/commit/8b1552827e94bc5c5d2818de89121e9aa968839a))
+* **site:** the same folder moved says at start what the site holds already, as a plain start does (review) ([bb94f2f](https://github.com/dchernykh1984/PhotoFinish/commit/bb94f2fc7de869f89fa27a91d10afbb986ab5020))
+* **site:** the section's OK tries a refused list once more, as the research says, and the contract and the data model say what the code keeps (review) ([cba41dd](https://github.com/dchernykh1984/PhotoFinish/commit/cba41dd24e544a0488067876139d5fb3675fdc5e))
+* **site:** the status line is the window's child from the first, never a window of its own when a kept stop shows it at start (review) ([8d930f9](https://github.com/dchernykh1984/PhotoFinish/commit/8d930f92cfdcfd9d8528e21892daeda6132ff5d7))
+* **site:** the status line says what holds after the target changed with nothing sent -- nothing without a site, the word awaited, or the list the site holds already and when it took it (review) ([2b2b56f](https://github.com/dchernykh1984/PhotoFinish/commit/2b2b56fcadaaf63869a8faf26ebb3ddcd8a6a758))
+* **site:** the target the referee left is dropped before the question about the new one, not tried again while it waits (review) ([8b4e24d](https://github.com/dchernykh1984/PhotoFinish/commit/8b4e24dd093dffa36c2737c62121d90086db3326))
+* **site:** the uploader's thread outlives any error of a try -- an address the request cannot write is a failure tried again, and one in other than Latin letters is not taken (review) ([0610b22](https://github.com/dchernykh1984/PhotoFinish/commit/0610b22e95a7d95cf175bcb9c33e37abf019cbdc))
+* **site:** while the question about a stream waits, no removal of that stream goes -- the old point set back is never emptied before the referee answers (review) ([0a106be](https://github.com/dchernykh1984/PhotoFinish/commit/0a106be40031e25a3b74b424cec117dd4d0e8b5c))
+
+
+### Documentation
+
+* **agents:** a pull request holds at most 99 commits -- the 100th starts the next branch and a pull request on the previous one's, as GitHub's rebase merge takes no more ([48b5794](https://github.com/dchernykh1984/PhotoFinish/commit/48b57944c01dede39befaf225ab83e10dd1a2f76))
+* **constitution:** offline first lets the referee's output go to the site the referee sets, optional and best effort, nothing waiting for it -- 2.2.0 ([8caa6d7](https://github.com/dchernykh1984/PhotoFinish/commit/8caa6d7b9c128dcfb18a28673d107cf2036f9b1e))
+* **specs:** a moved folder keeps its device id and a copy is asked, a lost revision read back, a new target sent nothing unasked, the call before the journal -- review of the plan, cycle 2 ([fe077bc](https://github.com/dchernykh1984/PhotoFinish/commit/fe077bc1b01ab7f52a8ef44ccd246dcd8f6a6775))
+* **specs:** an old stream offered for removal only when it is another of the site's and never for a new id, the copy asked at the OK that sets the site, the revision in a file of its own, the newest snapshot after a 409 -- review of the plan, cycle 4 ([c4d3174](https://github.com/dchernykh1984/PhotoFinish/commit/c4d31745f991b84bdc3d8c944553f39f3047a740))
+* **specs:** an owed removal's ends -- a day, its stream sent to again, a new device id -- said in the status bar and the log, and the box ticked standing whatever the answer (review) ([8769690](https://github.com/dchernykh1984/PhotoFinish/commit/8769690034968678fdf97acda1c8ac5665272cb8))
+* **specs:** no send to a target between a 409 and its recovery, a clear dropped when its target is current again, the priority deciding only with the generator's minimal lap time, emptied tied to its target, a broken state file set aside -- review of the plan, cycle 6 ([d64161a](https://github.com/dchernykh1984/PhotoFinish/commit/d64161a655fd6f9520fa5f1e8502797c3f3b9244))
+* **specs:** nothing sent to a target the referee has not released, at start too; the device id in a file of its own; the copy question only with the site set; the revision recovered and saved -- review of the plan, cycle 3 ([e2a384f](https://github.com/dchernykh1984/PhotoFinish/commit/e2a384fea891c4f0c06358ba66fb2d25c945b3cc))
+* **specs:** PhotoFinish sends its crossings to the site, with a priority of its own ([d80996b](https://github.com/dchernykh1984/PhotoFinish/commit/d80996b4f8b815bee69f296c2fa092fe2e860efc))
+* **specs:** the 409 answer's lines wrapped ([91c47e4](https://github.com/dchernykh1984/PhotoFinish/commit/91c47e447b8cd5a6ed886c401381105f2f918f30))
+* **specs:** the chronometer PhotoFinish corrects sends nothing to the site, as the maintainer answered ([d9a37ee](https://github.com/dchernykh1984/PhotoFinish/commit/d9a37ee18c27f8d428d3b8be72831b6c810c452f))
+* **specs:** the implementation plan of sending the crossings to the site -- the session's site section, a debounced uploader, the sidecar ([b6f9888](https://github.com/dchernykh1984/PhotoFinish/commit/b6f988855edaeb7350774d6b18b97848c65727bb))
+* **specs:** the program's description has its site section, the sidecar and the upload's files, and the plan says where the window's side lives ([b7f93f7](https://github.com/dchernykh1984/PhotoFinish/commit/b7f93f7ecd6c0f9fcad94db811a2e9b42ec44701))
+* **specs:** the README and the data model say the stop is kept in the upload's state and a refused list goes again on the section's OK (review) ([bbab7b6](https://github.com/dchernykh1984/PhotoFinish/commit/bbab7b6da13c1094bf15635085252f4c352270cc))
+* **specs:** the sidecar's failure line wrapped ([4f4db60](https://github.com/dchernykh1984/PhotoFinish/commit/4f4db602f818741df8005bf119d264b863227ac0))
+* **specs:** the site's answers each with their action, the device id kept to its computer, the old target emptied on the referee's word, uploads at start and on opening -- review of the plan, cycle 1 ([d4db5f8](https://github.com/dchernykh1984/PhotoFinish/commit/d4db5f888e90b655964f19e58c083a576320622f))
+* **specs:** the upload's state in a file of its own, a failed read-back not a 409, a clear after the new target's first snapshot, an emptied list sent after a restart, the state shown in the status bar -- review of the plan, cycle 5 ([76befd2](https://github.com/dchernykh1984/PhotoFinish/commit/76befd2f506364ce950ed85e0a7ecdd3224c2a07))
+
 ## [0.15.3](https://github.com/dchernykh1984/PhotoFinish/compare/v0.15.2...v0.15.3) (2026-11-26)
 
 
