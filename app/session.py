@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from app import files
+from app import files, paths
 from app.paths import app_path, portable_path
 
 VERSION = 1
@@ -69,9 +69,13 @@ def from_folder(session: dict[str, Any]) -> None:
     for camera in session["cameras"]:
         if camera.get("connection") == "file":
             chosen.append((camera.get("settings"), "path"))
+    home = paths.base_dir().resolve()
     for kept, key in chosen:
-        if isinstance(kept, dict) and kept.get(key):
-            kept[key] = portable_path(str(kept[key]))
+        file = str(kept.get(key) or "") if isinstance(kept, dict) else ""
+        # One on another volume by its spelling stays whole, its disk not asked: the
+        # window's recorders start after this, and a dead share answers in minutes.
+        if file and paths._from(home, Path(file)):
+            kept[key] = portable_path(file)
     if isinstance(found, dict) and found.get("model"):
         found["model"] = models.own(str(found["model"]))
 
