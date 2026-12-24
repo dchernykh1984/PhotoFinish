@@ -84,11 +84,18 @@ def test_a_link_in_a_picked_path_stays_a_link(monkeypatch, tmp_path) -> None:
     assert paths.portable_path(str(beside)) == "../current/start.txt"
 
 
-def test_the_programs_folder_by_a_link_to_it_is_its_own(monkeypatch, tmp_path) -> None:
-    # A copy of the folder, made for the next race, has a start.txt of its own.
-    current = _link(tmp_path / "current", tmp_path / "race-1")
-    monkeypatch.setattr(paths, "base_dir", lambda: tmp_path / "race-1")
-    assert paths.portable_path(str(current / "start.txt")) == "start.txt"
+def test_a_folder_the_program_is_in_by_a_link_to_it_is_that_folder(
+    monkeypatch, tmp_path
+) -> None:
+    # A copy of it, made for the next race, has files of its own.
+    cloud = _link(tmp_path / "Dropbox", tmp_path / "CloudStorage" / "Dropbox")
+    monkeypatch.setattr(
+        paths,
+        "base_dir",
+        lambda: tmp_path / "CloudStorage" / "Dropbox" / "race" / "app",
+    )
+    for own, kept in (("app/s.txt", "s.txt"), ("lists/s.txt", "../lists/s.txt")):
+        assert paths.portable_path(str(cloud / "race" / own)) == kept
 
 
 def test_a_link_from_another_volume_is_followed_to_the_programs(
