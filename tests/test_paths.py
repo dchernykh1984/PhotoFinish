@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+
+import pytest
 
 from app import paths
 
@@ -59,3 +61,48 @@ def test_a_path_out_of_the_folder_is_kept_from_it_too(monkeypatch, tmp_path) -> 
     # What is not whole is kept as it is, and what shares nothing but the root whole.
     for whole in ("", "start.txt", "../start.txt", "/no-such-volume/start.txt"):
         assert paths.portable_path(whole) == whole
+
+
+def test_a_link_in_a_picked_path_stays_a_link(monkeypatch, tmp_path) -> None:
+    # "current" is led to the next race's folder: its files are the ones to read then.
+    home = tmp_path / "program"
+    (tmp_path / "race-1").mkdir()
+    home.mkdir()
+    for link in (tmp_path / "current", home / "current"):
+        try:
+            link.symlink_to(tmp_path / "race-1", target_is_directory=True)
+        except OSError:
+            pytest.skip("no links for this account on this system")
+    monkeypatch.setattr(paths, "base_dir", lambda: home)
+    inside, beside = home / "current" / "start.txt", tmp_path / "current" / "start.txt"
+    assert paths.portable_path(str(inside)) == "current/start.txt"
+    assert paths.portable_path(str(beside)) == "../current/start.txt"
+
+
+def test_a_file_on_another_volume_keeps_its_whole_path(monkeypatch, tmp_path) -> None:
+    # A Mac's volumes share the folder they hang in, and a copy elsewhere shares none.
+    stick, other = tmp_path / "STICK", tmp_path / "NAS" / "start.txt"
+    monkeypatch.setattr(paths, "base_dir", lambda: stick / "races" / "program")
+    monkeypatch.setattr(paths.os.path, "ismount", lambda path: Path(path) == stick)
+    assert paths.portable_path(str(other)) == str(other)
+    assert paths.portable_path(str(stick / "start.txt")) == "../../start.txt"
+
+
+def test_windows_drives_and_shares_are_volumes_too() -> None:
+    home = PureWindowsPath("C:/races/program")
+    for path, kept in (
+        ("C:/races/program/data/start.txt", "data/start.txt"),
+        ("c:/Lists/start.txt", "../../Lists/start.txt"),
+        ("D:/lists/start.txt", ""),
+        ("//nas/lists/start.txt", ""),
+    ):
+        assert paths._from(home, PureWindowsPath(path)) == kept
+
+
+def test_a_path_on_a_share_that_is_gone_stays_as_it_is(monkeypatch) -> None:
+    def gone(path: Path) -> Path:
+        raise OSError(64, "The specified network name is no longer available")
+
+    monkeypatch.setattr(paths, "base_dir", lambda: Path("/races/program"))
+    monkeypatch.setattr(Path, "resolve", gone)
+    assert paths.portable_path("/no-such-share/start.txt") == "/no-such-share/start.txt"
