@@ -45,5 +45,17 @@ def test_a_picked_path_is_kept_from_the_folder_however_its_name_is_spelt(
     monkeypatch.setattr(paths, "base_dir", lambda: tmp_path / f"race {apart}")
     picked = str(tmp_path / f"race {joined}" / "data" / f"{apart}.txt")
     assert paths.portable_path(picked) == f"data/{apart}.txt"
-    beside = str(tmp_path / "race" / "start.txt")
-    assert paths.portable_path(beside) == beside
+
+
+def test_a_path_out_of_the_folder_is_kept_from_it_too(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(paths, "base_dir", lambda: tmp_path / "2026" / "app")
+    for picked, kept in (
+        (tmp_path / "2026" / "lists" / "start.txt", "../lists/start.txt"),
+        (tmp_path / "start.txt", "../../start.txt"),
+        (tmp_path / "2026", ".."),
+    ):
+        assert paths.portable_path(str(picked)) == kept
+        assert paths.app_path(kept).resolve() == picked.resolve()
+    # What is not whole is kept as it is, and what shares nothing but the root whole.
+    for whole in ("", "start.txt", "../start.txt", "/no-such-volume/start.txt"):
+        assert paths.portable_path(whole) == whole

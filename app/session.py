@@ -14,9 +14,11 @@ from pathlib import Path
 from typing import Any
 
 from app import files
-from app.paths import app_path
+from app.paths import app_path, portable_path
 
 VERSION = 1
+# The files chosen: written from the program's folder, as every one of its settings.
+CHOSEN = ("input", "output", "start_protocol")
 
 DEFAULTS: dict[str, Any] = {
     "version": VERSION,
@@ -56,7 +58,8 @@ def load() -> dict[str, Any]:
 
 def save(session: dict[str, Any]) -> None:
     """Write the session in one step: a temporary file, flushed, then renamed over."""
-    text = json.dumps(session, indent=2, ensure_ascii=False) + "\n"
+    chosen = {key: portable_path(session[key]) for key in CHOSEN if session.get(key)}
+    text = json.dumps(session | chosen, indent=2, ensure_ascii=False) + "\n"
     files.write_in_one_step(session_path(), text.encode("utf-8"))
 
 
