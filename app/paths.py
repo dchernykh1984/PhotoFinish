@@ -7,9 +7,10 @@ the current working directory, exactly as the original relative paths were.
 
 from __future__ import annotations
 
+import os
 import sys
 import unicodedata
-from pathlib import Path
+from pathlib import Path, PurePath
 
 
 def base_dir() -> Path:
@@ -44,17 +45,31 @@ def portable_path(kept: str) -> str:
     the original's. Whole where the two share no folder: another drive or volume."""
     if not Path(kept).is_absolute():
         return kept
-    path, home = Path(kept).resolve(), base_dir().resolve()
+    try:
+        home = base_dir().resolve()
+        # As it is spelt first: a link in it stays a link, wherever it leads later.
+        return _from(home, Path(kept)) or _from(home, Path(kept).resolve()) or kept
+    except OSError:  # a share that is gone answers nothing about its paths
+        return kept
+
+
+def _from(home: PurePath, path: PurePath) -> str:
+    """``path`` as it lies from ``home``, or "" where they share no folder."""
+    left = home
     for up, folder in enumerate((home, *home.parents)):
-        if up and folder == folder.parent and not folder.drive:
-            break  # nothing but "/" in common, and every volume hangs there
+        # Out of the program's own volume, or nothing but "/" in common: other volumes
+        # hang there (a Mac's in /Volumes).
+        root = folder == folder.parent and not folder.drive
+        if up and (root or os.path.ismount(left)):
+            break
+        left = folder
         for within in (path, *path.parents):
             if _composed(within) == _composed(folder):
-                return Path(*[".."] * up, path.relative_to(within)).as_posix()
-    return kept
+                return type(path)(*[".."] * up, path.relative_to(within)).as_posix()
+    return ""
 
 
-def _composed(path: Path) -> Path:
+def _composed(path: PurePath) -> PurePath:
     """For comparing: a Mac's disk may keep a letter and its mark apart (U+0439 as
     U+0438 U+0306) where the dialog names the same folder with the one letter."""
-    return Path(unicodedata.normalize("NFC", str(path)))
+    return type(path)(unicodedata.normalize("NFC", str(path)))
