@@ -59,6 +59,16 @@ def test_a_file_kept_whole_before_is_taken_from_the_folder_by_the_window(
     assert read == {**session.DEFAULTS, **_files("", "../lists")}
 
 
+def test_a_file_on_another_laptops_share_is_not_asked_about(
+    folder, monkeypatch
+) -> None:
+    # The window's recorders start after this, and a dead share answers in minutes.
+    kept = {**session.DEFAULTS, "input": "/Volumes/JUDGE/results.txt"}
+    monkeypatch.setattr(session, "portable_path", lambda path: pytest.fail(path))
+    session.from_folder(kept)
+    assert kept["input"] == "/Volumes/JUDGE/results.txt"
+
+
 def test_a_model_of_ones_own_named_as_a_preset_is_no_preset(folder) -> None:
     # Kept by the preset's name, it would be downloaded over the referee's file.
     own = f"{folder}/models/yolox_s.onnx"
