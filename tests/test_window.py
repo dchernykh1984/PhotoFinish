@@ -2218,12 +2218,15 @@ def test_finding_riders_is_set_up_beside_the_video(
     assert win.model_box.currentText() == "Motion only"
     own_file = win.model_box.findData(mw._OWN_FILE)
     model = "my_yolox.onnx"
-    for chosen in ("", str(recording / model)):
+    preset = str(recording / models.MODELS[0].file)  # its name, a file of one's own
+    for chosen in ("", preset, str(recording / model)):
         monkeypatch.setattr(
             QFileDialog, "getOpenFileName", lambda *a, c=chosen: (c, "")
         )
         win._model_chosen(own_file)
         own_file = win.model_box.findData(mw._OWN_FILE)
+        assert win._job is None  # nothing is downloaded over it
+        assert session.load()["analysis"]["model"] in ("", chosen, model)
     # From the program's folder, as every file chosen: a copied folder has its own.
     assert session.load()["analysis"]["model"] == model
     assert win.model_box.currentText() == "Model: my_yolox.onnx"
