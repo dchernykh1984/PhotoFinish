@@ -17,7 +17,7 @@ from app import files
 from app.paths import app_path, portable_path
 
 VERSION = 1
-# The files chosen: written from the program's folder, as every one of its settings.
+# The files chosen, kept from the program's folder; an older version kept them whole.
 CHOSEN = ("input", "output", "start_protocol")
 
 DEFAULTS: dict[str, Any] = {
@@ -53,13 +53,19 @@ def load() -> dict[str, Any]:
         path.replace(path.with_name(f"{path.name}.broken-{int(time.time() * 1000)}"))
         return session
     session.update(saved)
+    chosen = [(session, key) for key in CHOSEN]
+    site = session.get("site")
+    if isinstance(site, dict) and isinstance(site.get("released"), dict):
+        chosen.append((site["released"], "output"))  # let go to the site by its path
+    for kept, key in chosen:
+        if kept.get(key):
+            kept[key] = portable_path(str(kept[key]))
     return session
 
 
 def save(session: dict[str, Any]) -> None:
     """Write the session in one step: a temporary file, flushed, then renamed over."""
-    chosen = {key: portable_path(session[key]) for key in CHOSEN if session.get(key)}
-    text = json.dumps(session | chosen, indent=2, ensure_ascii=False) + "\n"
+    text = json.dumps(session, indent=2, ensure_ascii=False) + "\n"
     files.write_in_one_step(session_path(), text.encode("utf-8"))
 
 
