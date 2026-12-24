@@ -28,7 +28,7 @@ from typing import Any, BinaryIO
 import certifi
 
 from app import files
-from app.paths import app_path
+from app.paths import app_path, portable_path
 
 FOLDER = "models"  # next to the program, beside data/ and video/
 _RELEASE = "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/"
@@ -116,6 +116,13 @@ class FetchError(Exception):
 def preset(chosen: str) -> Model | None:
     """The preset the session's model file is, if it is one."""
     return next((m for m in MODELS if m.file == chosen), None)
+
+
+def own(path: str) -> str:
+    """A model file of the referee's own as the session keeps it: whole when it is named
+    as a preset is, or that preset would be downloaded over it."""
+    kept = portable_path(path)
+    return path if preset(kept) else kept
 
 
 def ready(model: Model) -> bool:

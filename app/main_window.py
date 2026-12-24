@@ -1344,7 +1344,7 @@ class MainWindow(QMainWindow):
         path, _ = QFileDialog.getOpenFileName(
             self, "A YOLOX detection model of your own", "", "ONNX model (*.onnx)"
         )
-        return portable_path(path) if path else None
+        return models.own(path) if path else None
 
     def _model_chosen(self, index: int) -> None:
         """A preset ready is chosen at once, one missing is downloaded first; the
