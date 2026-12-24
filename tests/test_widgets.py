@@ -339,18 +339,17 @@ def test_the_dialog_keeps_ok_off_while_the_camera_cannot_record(
     dialog.connection.setCurrentIndex(dialog.connection.findData("test"))
     assert dialog.camera()["settings"]["scene"] == "bar"
     dialog.connection.setCurrentIndex(dialog.connection.findData("file"))
-    monkeypatch.setattr(
-        QFileDialog, "getOpenFileName", lambda *args: ("/videos/race.mp4", "")
-    )
+    picked = str(Path.cwd().parent / "videos" / "race.mp4")
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args: (picked, ""))
     dialog._choose_file()
-    assert dialog.camera()["settings"] == {"path": "/videos/race.mp4"}
+    assert dialog.camera()["settings"] == {"path": "../videos/race.mp4"}
     assert dialog.camera()["record"] is False  # a camera's own file, after the race
     dialog.live.setChecked(True)
     assert dialog.camera()["record"] is True  # played as live, recorded
     assert ok.isEnabled()
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args: ("", ""))
     dialog._choose_file()
-    assert dialog.file.text() == "/videos/race.mp4"
+    assert dialog.file.text() == "../videos/race.mp4"
     dialog.name.setText("  ")
     assert dialog.camera()["name"] == "cam1"
 

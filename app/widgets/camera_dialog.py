@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 )
 
 from app import cameras
+from app.paths import portable_path
 from app.recorder.testcam import SCENES
 from app.widgets.whole_label import WholeLabel
 
@@ -351,7 +352,7 @@ class CameraDialog(QDialog):
     def _choose_file(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "A video file", "", "Video (*.*)")
         if path:
-            self.file.setText(path)
+            self.file.setText(portable_path(path))
 
     def _row(self, label: str, field: QWidget | QHBoxLayout) -> int:
         self.form.addRow(label, field)

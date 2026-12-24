@@ -2217,18 +2217,19 @@ def test_finding_riders_is_set_up_beside_the_video(
     assert view.zone == ((0.35, 0.0), (0.65, 1.0))
     assert win.model_box.currentText() == "Motion only"
     own_file = win.model_box.findData(mw._OWN_FILE)
-    model = recording / "my_yolox.onnx"
-    for chosen in ("", str(model)):
+    model = "my_yolox.onnx"
+    for chosen in ("", str(recording / model)):
         monkeypatch.setattr(
             QFileDialog, "getOpenFileName", lambda *a, c=chosen: (c, "")
         )
         win._model_chosen(own_file)
         own_file = win.model_box.findData(mw._OWN_FILE)
-    assert session.load()["analysis"]["model"] == str(model)
+    # From the program's folder, as every file chosen: a copied folder has its own.
+    assert session.load()["analysis"]["model"] == model
     assert win.model_box.currentText() == "Model: my_yolox.onnx"
     win._model_chosen(win.model_box.findData(""))
     assert win.model_box.currentText() == "Motion only"
-    assert win.model_box.findData(str(model)) == -1  # a file no longer chosen: gone
+    assert win.model_box.findData(model) == -1  # a file no longer chosen: gone
     win.draw_zone()
     assert "corner of the zone" in win.statusBar().currentMessage()
     win.picture_clicked((0.6, 0.9))
