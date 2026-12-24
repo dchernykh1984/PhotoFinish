@@ -34,3 +34,16 @@ def test_base_dir_frozen_macos_app_uses_bundle_parent(monkeypatch) -> None:
         raising=False,
     )
     assert paths.base_dir() == Path("/Applications").resolve()
+
+
+def test_a_picked_path_is_kept_from_the_folder_however_its_name_is_spelt(
+    monkeypatch, tmp_path
+) -> None:
+    # A Mac's disk keeps the two parts of this letter apart, the dialog joins them. The
+    # file's own name stays as the dialog gave it: other disks tell the two apart.
+    apart, joined = "\u0438\u0306", "\u0439"
+    monkeypatch.setattr(paths, "base_dir", lambda: tmp_path / f"race {apart}")
+    picked = str(tmp_path / f"race {joined}" / "data" / f"{apart}.txt")
+    assert paths.portable_path(picked) == f"data/{apart}.txt"
+    beside = str(tmp_path / "race" / "start.txt")
+    assert paths.portable_path(beside) == beside

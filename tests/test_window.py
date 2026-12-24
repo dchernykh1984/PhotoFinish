@@ -1160,7 +1160,7 @@ def test_enter_adds_a_crossing_at_the_frame_shown(
     win = make_window()
     choose(monkeypatch, out)
     win.choose_output()
-    assert session.load()["output"] == str(out)
+    assert session.load()["output"] == out.name  # inside the folder: goes with its copy
     assert win.output_button.text() == f"Output: {out.name}"
     assert win.output_button.toolTip() == str(out)
     wait_until(showing(win, START + 69 * 33))
@@ -1624,7 +1624,7 @@ def test_the_input_is_chosen_and_never_the_output(
     other.write_text(line(20, 5) + "\n")
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args: (str(other), ""))
     win.choose_input()
-    assert session.load()["input"] == str(other)
+    assert session.load()["input"] == "other.txt"
     assert [r.number for r in win.input_view.lines.rows] == ["20"]
 
 
@@ -3882,7 +3882,7 @@ def test_the_start_protocol_chosen_is_kept_and_its_numbers_counted(
     protocol.write_text("1#A\n2#B\n", encoding="utf-8")
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a: (str(protocol), ""))
     win.protocol_button.click()
-    assert session.load()["start_protocol"] == str(protocol)
+    assert session.load()["start_protocol"] == "start.txt"
     assert win.protocol_button.text() == "Start protocol: start.txt, 2 numbers"
     protocol.write_text("1#A\n2#B\n3#C\n", encoding="utf-8")  # a late entry
     stat = protocol.stat()
@@ -3895,7 +3895,7 @@ def test_the_start_protocol_chosen_is_kept_and_its_numbers_counted(
     assert "cannot be read" in win.protocol_button.toolTip()
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a: ("", ""))
     win.protocol_button.click()  # cancelled: the one chosen stays
-    assert session.load()["start_protocol"] == str(protocol)
+    assert session.load()["start_protocol"] == "start.txt"
     assert not win.no_protocol_button.isHidden()
     win.no_protocol_button.click()  # another race, without one: numbers as before
     assert session.load()["start_protocol"] == ""

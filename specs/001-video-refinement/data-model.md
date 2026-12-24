@@ -84,6 +84,9 @@ leaves nothing in the journal.
 }
 ```
 
+A file chosen inside the program's folder is kept by its path from that folder, so that a copy of
+the folder for the next event uses its own file; any other by its whole path.
+
 `finish_line` at the top is the common line every camera without `own_line` times on
 (specification 006); missing, the vertical centre line.
 

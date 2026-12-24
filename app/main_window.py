@@ -89,7 +89,7 @@ from app.lines import (
     to_line_scale,
 )
 from app.output_list import Change, JournalError, OutputLine, OutputList
-from app.paths import app_path
+from app.paths import app_path, portable_path
 from app.recorder import folder_of, free_ids
 from app.recorder.launcher import (
     Watchdog,
@@ -860,7 +860,7 @@ class MainWindow(QMainWindow):
         )
         if not path:
             return
-        self.session["start_protocol"] = path
+        self.session["start_protocol"] = portable_path(path)
         self._save_session()
         self._show_protocol()
 
@@ -901,7 +901,7 @@ class MainWindow(QMainWindow):
         if _same_file(self.session.get("output"), path):
             self._say("The input cannot be the output file")
             return
-        self.session["input"] = path
+        self.session["input"] = portable_path(path)
         self._save_session()
         self._open_input()
 
@@ -1020,7 +1020,7 @@ class MainWindow(QMainWindow):
                 "The output cannot be the chronometer's file: that one is only read"
             )
             return
-        self.session["output"] = path
+        self.session["output"] = portable_path(path)
         self._save_session()
         self._open_output(picked=True)
 
@@ -2470,10 +2470,10 @@ def _progressed(progress: QProgressDialog, value: int) -> None:
 
 
 def _name_file(button: QPushButton, what: str, chosen: str) -> None:
-    """A file's button: its name, the path in its tip as the session keeps it -- written
-    out, a path deep in folders leaves the number typed beside it no room."""
+    """A file's button: its name, its whole path in the tip -- written out, a path deep
+    in folders leaves the number typed beside it no room."""
     button.setText(f"{what}: {Path(chosen).name}" if chosen else f"{what} file...")
-    button.setToolTip(chosen)
+    button.setToolTip(str(app_path(chosen)) if chosen else "")
 
 
 def _same_file(chosen: object, path: str) -> bool:
