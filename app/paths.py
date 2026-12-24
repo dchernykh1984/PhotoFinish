@@ -47,8 +47,12 @@ def portable_path(kept: str) -> str:
         return kept
     try:
         home = base_dir().resolve()
-        # As it is spelt first: a link in it stays a link, wherever it leads later.
-        return _from(home, Path(kept)) or _from(home, Path(kept).resolve()) or kept
+        spelt, real = _from(home, Path(kept)), _from(home, Path(kept).resolve())
+        # As it is spelt first: a link in it stays a link, wherever it leads later. But
+        # the program's own folder by a link to it is its own: a copy has its own too.
+        if spelt.startswith("../") and real and not real.startswith("../"):
+            return real
+        return spelt or real or kept
     except OSError:  # a share that is gone answers nothing about its paths
         return kept
 

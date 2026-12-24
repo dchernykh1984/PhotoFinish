@@ -63,20 +63,42 @@ def test_a_path_out_of_the_folder_is_kept_from_it_too(monkeypatch, tmp_path) -> 
         assert paths.portable_path(whole) == whole
 
 
+def _link(link: Path, folder: Path) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        link.symlink_to(folder, target_is_directory=True)
+    except OSError:
+        pytest.skip("no links for this account on this system")
+    return link
+
+
 def test_a_link_in_a_picked_path_stays_a_link(monkeypatch, tmp_path) -> None:
     # "current" is led to the next race's folder: its files are the ones to read then.
     home = tmp_path / "program"
-    (tmp_path / "race-1").mkdir()
     home.mkdir()
     for link in (tmp_path / "current", home / "current"):
-        try:
-            link.symlink_to(tmp_path / "race-1", target_is_directory=True)
-        except OSError:
-            pytest.skip("no links for this account on this system")
+        _link(link, tmp_path / "race-1")
     monkeypatch.setattr(paths, "base_dir", lambda: home)
     inside, beside = home / "current" / "start.txt", tmp_path / "current" / "start.txt"
     assert paths.portable_path(str(inside)) == "current/start.txt"
     assert paths.portable_path(str(beside)) == "../current/start.txt"
+
+
+def test_the_programs_folder_by_a_link_to_it_is_its_own(monkeypatch, tmp_path) -> None:
+    # A copy of the folder, made for the next race, has a start.txt of its own.
+    current = _link(tmp_path / "current", tmp_path / "race-1")
+    monkeypatch.setattr(paths, "base_dir", lambda: tmp_path / "race-1")
+    assert paths.portable_path(str(current / "start.txt")) == "start.txt"
+
+
+def test_a_link_from_another_volume_is_followed_to_the_programs(
+    monkeypatch, tmp_path
+) -> None:
+    stick = tmp_path / "STICK"
+    lists = _link(tmp_path / "lists", stick / "lists")
+    monkeypatch.setattr(paths, "base_dir", lambda: stick / "program")
+    monkeypatch.setattr(paths.os.path, "ismount", lambda path: Path(path) == stick)
+    assert paths.portable_path(str(lists / "start.txt")) == "../lists/start.txt"
 
 
 def test_a_file_on_another_volume_keeps_its_whole_path(monkeypatch, tmp_path) -> None:
