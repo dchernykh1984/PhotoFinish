@@ -405,6 +405,8 @@ def _state(kept: Any) -> State:
         value = kept.get(name)
         if value is not None and not isinstance(value, dict):
             raise TypeError(name)
+        if value and value.get("output"):  # an older version kept its path whole
+            value["output"] = paths.portable_path(str(value["output"]))
         setattr(found, name, value)
     clear = kept.get("clear") or []
     if not isinstance(clear, list) or not all(isinstance(c, dict) for c in clear):

@@ -268,6 +268,27 @@ def test_an_emptied_list_goes_up_empty_and_is_kept_over_a_restart(
 # -- the referee's word ---------------------------------------------------------
 
 
+@pytest.mark.parametrize("folder", [".", "../lists"])
+def test_what_an_older_version_let_go_is_sent_after_the_update_at_every_start(
+    base: Path, make_window: Callable[[], mw.MainWindow], site: Site, folder: str
+) -> None:
+    # It kept the output's path whole, in the session and in the referee's word: one
+    # of them written anew from the folder, nothing was sent from the next start on.
+    out = (base / folder / "out.txt").resolve()
+    out.parent.mkdir(exist_ok=True)
+    prepare(base, output=str(out))
+
+    def start(number: str, ms: int, posts: int) -> None:
+        win = make_window()
+        add(win, number, ms)
+        wait_until(lambda: len(site.posts()) == posts)
+        win.finish.click()  # any setting writes the session
+        win.close()
+
+    start("15", TEN, 1)
+    start("16", TEN + 60_000, 2)
+
+
 def test_an_output_not_released_waits_and_send_releases_it(
     base: Path,
     make_window: Callable[[], mw.MainWindow],

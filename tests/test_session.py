@@ -34,11 +34,14 @@ def test_a_saved_session_comes_back_with_keys_this_version_does_not_know(
     assert not (folder / "data" / "session.json.tmp").exists()
 
 
-def test_a_file_kept_whole_before_is_written_from_the_folder(folder) -> None:
+def test_a_file_kept_whole_before_is_read_from_the_folder(folder) -> None:
     lists = folder.parent / "lists"
-    session.save({"input": f"{folder}/results.txt", "start_protocol": f"{lists}/s.txt"})
-    saved = json.loads((folder / "data" / "session.json").read_text(encoding="utf-8"))
-    assert saved == {"input": "results.txt", "start_protocol": "../lists/s.txt"}
+    kept = {"input": f"{folder}/results.txt", "start_protocol": f"{lists}/s.txt"}
+    session.save({**kept, "site": {"released": {"output": f"{folder}/out.txt"}}})
+    read = session.load()
+    assert (read["input"], read["output"]) == ("results.txt", "")
+    assert read["start_protocol"] == "../lists/s.txt"
+    assert read["site"] == {"released": {"output": "out.txt"}}
 
 
 def test_an_older_file_gets_the_keys_it_lacks(folder) -> None:
