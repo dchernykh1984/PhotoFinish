@@ -57,7 +57,8 @@ frozen (PyInstaller; on macOS the folder containing the `.app` bundle) and the
 current working directory in development. Resolve every data file with
 `app_path()`, so one copied folder per event keeps its own files: relative paths
 are based on that folder, absolute paths stay unchanged, and config values keep
-their original spelling. Finder may launch a macOS app with `/` as its working
+their original spelling; a file picked in a dialog inside that folder is kept from
+it (`portable_path`). Finder may launch a macOS app with `/` as its working
 directory.
 
 Next to the program: `data/session.json` (the session), `data/window.log`
