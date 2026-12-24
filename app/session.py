@@ -53,14 +53,27 @@ def load() -> dict[str, Any]:
         path.replace(path.with_name(f"{path.name}.broken-{int(time.time() * 1000)}"))
         return session
     session.update(saved)
-    chosen = [(session, key) for key in CHOSEN]
-    site = session.get("site")
-    if isinstance(site, dict) and isinstance(site.get("released"), dict):
-        chosen.append((site["released"], "output"))  # let go to the site by its path
-    for kept, key in chosen:
-        if kept.get(key):
-            kept[key] = portable_path(str(kept[key]))
     return session
+
+
+def from_folder(session: dict[str, Any]) -> None:
+    """Every file chosen as it lies from the program's folder, in place: an older
+    version kept them whole. For the window alone, as it starts: a recorder would
+    wait, before it records, for the disk the input lies on."""
+    from app.analysis import models  # the recorders load the session without it
+
+    site, found = session.get("site"), session.get("analysis")
+    chosen: list[tuple[Any, str]] = [(session, key) for key in CHOSEN]
+    if isinstance(site, dict):  # an output is let go to the site by its path
+        chosen.append((site.get("released"), "output"))
+    for camera in session["cameras"]:
+        if camera.get("connection") == "file":
+            chosen.append((camera.get("settings"), "path"))
+    for kept, key in chosen:
+        if isinstance(kept, dict) and kept.get(key):
+            kept[key] = portable_path(str(kept[key]))
+    if isinstance(found, dict) and found.get("model"):
+        found["model"] = models.own(str(found["model"]))
 
 
 def save(session: dict[str, Any]) -> None:

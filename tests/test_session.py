@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 
 import pytest
 
@@ -34,14 +35,37 @@ def test_a_saved_session_comes_back_with_keys_this_version_does_not_know(
     assert not (folder / "data" / "session.json.tmp").exists()
 
 
-def test_a_file_kept_whole_before_is_read_from_the_folder(folder) -> None:
-    lists = folder.parent / "lists"
-    kept = {"input": f"{folder}/results.txt", "start_protocol": f"{lists}/s.txt"}
-    session.save({**kept, "site": {"released": {"output": f"{folder}/out.txt"}}})
+def _files(folder: str, lists: str) -> dict[str, Any]:
+    """A session's files, those of a folder and one out of it."""
+    video = {"id": "c", "connection": "file", "settings": {"path": f"{folder}a.mp4"}}
+    return {
+        "input": f"{folder}results.txt",
+        "start_protocol": f"{lists}/s.txt",
+        "site": {"released": {"output": f"{folder}out.txt"}},
+        "cameras": [video, {"id": "d", "connection": "rtmp"}],
+        "analysis": {"on": True, "model": f"{folder}models/mine.onnx"},
+    }
+
+
+def test_a_file_kept_whole_before_is_taken_from_the_folder_by_the_window(
+    folder,
+) -> None:
+    whole = _files(f"{folder}/", str(folder.parent / "lists"))
+    session.save(whole)
     read = session.load()
-    assert (read["input"], read["output"]) == ("results.txt", "")
-    assert read["start_protocol"] == "../lists/s.txt"
-    assert read["site"] == {"released": {"output": "out.txt"}}
+    # Not by a recorder: the disk of one that hangs would hold up the recording.
+    assert read == {**session.DEFAULTS, **whole}
+    session.from_folder(read)
+    assert read == {**session.DEFAULTS, **_files("", "../lists")}
+
+
+def test_a_model_of_ones_own_named_as_a_preset_is_no_preset(folder) -> None:
+    # Kept by the preset's name, it would be downloaded over the referee's file.
+    own = f"{folder}/models/yolox_s.onnx"
+    for model in (own, "models/yolox_s.onnx"):  # and the preset itself stays one
+        kept = {**session.DEFAULTS, "analysis": {"on": True, "model": model}}
+        session.from_folder(kept)
+        assert kept["analysis"]["model"] == model
 
 
 def test_an_older_file_gets_the_keys_it_lacks(folder) -> None:

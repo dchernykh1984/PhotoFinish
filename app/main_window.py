@@ -167,6 +167,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("PhotoFinish")
         self.session = session.load()
+        session.from_folder(self.session)
         # The output sent to the site and its sidecar (015): before any output opens.
         self.site = SiteLink(
             self,
