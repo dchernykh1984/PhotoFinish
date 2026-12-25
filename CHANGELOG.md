@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.17.0](https://github.com/dchernykh1984/PhotoFinish/compare/v0.16.0...v0.17.0) (2026-12-25)
+
+
+### Features
+
+* **paths:** the files chosen are saved from the program's folder, out of it too, so a copied folder uses its own files ([2f7051a](https://github.com/dchernykh1984/PhotoFinish/commit/2f7051a1757ec99f563c71dd14649c4657e9c3de))
+
+
+### Bug Fixes
+
+* **analysis:** a model of the referee's own named as a preset is kept whole, the preset would be downloaded over it ([617ba42](https://github.com/dchernykh1984/PhotoFinish/commit/617ba429ab4276d18941dfe53d1848550a00a072))
+* **files:** an input, output or start protocol file chosen inside the program's folder goes along with a copy of it, so the next event's crossings no longer go into this one's output ([1fdd1ff](https://github.com/dchernykh1984/PhotoFinish/commit/1fdd1ffc26e0bcc6f6489198a84ea91bb01eb762))
+* **paths:** a file picked through a link to a folder the program lies in is kept from the program, a copy of that folder no longer writes over it ([93f8ac7](https://github.com/dchernykh1984/PhotoFinish/commit/93f8ac793639047a3bd27267a242ca027e9ebf0f))
+* **paths:** a file picked through a link to the program's own folder is the folder's own, a copy of the folder no longer writes over it ([a173650](https://github.com/dchernykh1984/PhotoFinish/commit/a173650694c2ed5c652cfd36879ef54cea504bac))
+* **paths:** a link in a path stays as it is spelt, a file on another volume stays whole, and a share that is gone stops no save ([933999e](https://github.com/dchernykh1984/PhotoFinish/commit/933999ecb48b6ec4a805f2e059be950e3ccbf0bc))
+* **paths:** a model of one's own and a video file taken as a camera are kept from the program's folder too ([deee11d](https://github.com/dchernykh1984/PhotoFinish/commit/deee11d842c4903dc1160136e5d764fe2be701e9))
+* **session:** the window alone turns the files an older version kept whole, the video and the model too: a recorder waited for the disk the input lies on ([6c27565](https://github.com/dchernykh1984/PhotoFinish/commit/6c2756594a2a492d8b471187b9c7816d1c5e883f))
+* **session:** the window asks nothing of a file on another laptop's share before its recorders start ([173b18f](https://github.com/dchernykh1984/PhotoFinish/commit/173b18f4850ce8983033fffbf24d9de7153821a3))
+* **site:** after the update the crossings go on to the site by themselves, an output let go by its whole path is the same one from the folder ([23e00e1](https://github.com/dchernykh1984/PhotoFinish/commit/23e00e19d57292e0d8ceef9f2e6acc6b188451bf))
+
+
+### Documentation
+
+* a file picked in a dialog inside the program's folder is kept from it ([53aa438](https://github.com/dchernykh1984/PhotoFinish/commit/53aa4380a133acb6f01d91956b9b0a7d21159a7e))
+
 ## [0.16.0](https://github.com/dchernykh1984/PhotoFinish/compare/v0.15.3...v0.16.0) (2026-12-17)
 
 
