@@ -166,6 +166,9 @@ denies that merge):
    gh release view vX.Y.Z --json assets --jq '.assets[].name'
    ```
 
+   Its last job, `keep-ten-builds`, deletes all but the ten newest releases and
+   builds; the tags stay.
+
 ## Reporting back
 
 Lead with the conclusion: what changed, what the user has to do differently,
