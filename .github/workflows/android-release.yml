@@ -114,6 +114,15 @@ jobs:
         with:
           subject-path: android/dist/photofinish-camera-*.apk
 
+      # An old tag built again by hand may have no release any more: only the ten newest
+      # stay. The action below would make one, of the APK alone, and GitHub would show it
+      # as the latest.
+      - name: Check that the release is there
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "${{ inputs.tag }}"
+
       - name: Publish APK to the GitHub Release
         if: inputs.tag != ''
         uses: softprops/action-gh-release@v3
